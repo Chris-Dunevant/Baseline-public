@@ -2264,6 +2264,17 @@ class DemoBuildTests(unittest.TestCase):
             self.assertIn('Initials are placeholders', details_text)
             browser.close()
 
+    def test_demo_typical_range_description_matches_two_simulated_seasons(self):
+        source_html = (Path(__file__).resolve().parent.parent / 'dashboard.html').read_text(encoding='utf8')
+        self.assertIn('including college conference tournaments', source_html)
+        self.assertNotIn('ten completed regular seasons', self.index)
+        self.assertIn(
+            'overlapping back-to-back five-game stretches across the two simulated seasons (2024–25 and 2025–26)',
+            self.index,
+        )
+        for league, _, _, first, last in self.data['home']['ranges']:
+            self.assertEqual((first, last), (demo.PRIOR_SEASON, demo.CURRENT_SEASON), league)
+
 
 if __name__ == '__main__':
     unittest.main()

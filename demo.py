@@ -989,6 +989,8 @@ def assemble_demo_html(data):
          '<select id="level"><option value="">All levels</option><option>College</option><option>NBA</option></select>'),
         ('NBA season ratings and possessions come from NBA Stats.', 'Here every possession is simulated.'),
         (' We fit k = 14.1 to 2007–08 through 2016–17 regular seasons.', ' The formula uses k = 14.1.'),
+        ('The typical range covers 8 in 10 changes in margin between back-to-back five-game stretches over the last ten completed regular seasons (including college conference tournaments).',
+         f'The typical range covers 8 in 10 changes in margin between overlapping back-to-back five-game stretches across the two simulated seasons ({PRIOR_SEASON - 1}–{str(PRIOR_SEASON)[-2:]} and {CURRENT_SEASON - 1}–{str(CURRENT_SEASON)[-2:]}).'),
         # The scouting board is not part of the demo, so its filters are empty. The shortlist and film notes still save.
         ('    pageLinks.scoutFilters();\n    if(returningToEvidence())return;', "    if(!$('conf').options.length)return;\n    pageLinks.scoutFilters();\n    if(returningToEvidence())return;"),
         ("Brief appearances ESPN lists as 0 minutes count, so games played can be higher than on player profiles.", ''),
