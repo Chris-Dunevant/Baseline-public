@@ -168,10 +168,14 @@ def build_roster_templates(rng, count_teams, start_pid, start_ext_id, league, te
         tid = team_info[0]
         team_strength = 1.0 + (0.045 - 0.012 * idx) + rng.uniform(-0.015, 0.015)
         players = []
+        team_first, team_last = set(), set()
         for slot, (pos, starter, base_min, shot_rate, three_share, ft_rate, ast_rate, reb_rate, h_base, w_base) in enumerate(roles):
             while True:
-                name = f'{rng.choice(FIRST_NAMES)} {rng.choice(LAST_NAMES)}'
-                if name not in used_names:
+                first, last = rng.choice(FIRST_NAMES), rng.choice(LAST_NAMES)
+                name = f'{first} {last}'
+                if first not in team_first and last not in team_last and name not in used_names:
+                    team_first.add(first)
+                    team_last.add(last)
                     used_names.add(name)
                     break
             height = h_base + rng.randint(-1, 2)
@@ -956,12 +960,14 @@ def assemble_demo_html(data):
         ('` · hoopR ${r[SC.athlete_id]}`', '` · Invented player ${r[SC.athlete_id]}`'),
         ("add(box,'small',`Source: hoopR ${r[SC.athlete_id]} · positive-minute", "add(box,'small',`SAMPLE DATA: this player and every number here are invented. Positive-minute"),
         ('Membership filters apply to reported groups, not all stints. Available from 2007–08.', 'Membership filters apply to every group that shared the floor.'),
-        ('Game history includes dated scores back to 1949–50 where available. Earlier scores may lack player boxes. ', 'Game history covers the two invented seasons. '),
+        ('Game history includes dated scores back to 1949–50 where available. Earlier scores may lack player boxes. ', 'This sample covers one college season, so earlier-year game history, program history and transfers are empty. '),
         ('In 2017–18 through 2025–26, after 10 games the expected win share missed the rest-of-season win percentage by 11.1 percentage points on average, versus 12.3 for the actual win percentage. The smaller differences after 20 and 40 games were inconclusive. This describes games played, not future wins or luck. College results did not consistently improve.',
          'This describes games played, not future wins or luck.'),
         ('// In 2022–26, net rating over five conference games correlated .64 with the rest of the schedule, against .42 over one.\n', ''),
         ('Shot-event coverage and locations vary by season. Corner threes estimated from coordinates.', 'Shot locations are invented.'),
         ('<option>5</option><option>4</option><option>3</option><option>2</option>', '<option>5</option><option>2</option>'),
+        ('<select id="level"><option value="">All levels</option><option>College</option><option>NBA</option><option>High school</option><option>EuroLeague</option></select>',
+         '<select id="level"><option value="">All levels</option><option>College</option><option>NBA</option></select>'),
         ('NBA season ratings and possessions come from NBA Stats.', 'Here every possession is simulated.'),
         (' We fit k = 14.1 to 2007–08 through 2016–17 regular seasons.', ' The formula uses k = 14.1.'),
         # The scouting board is not part of the demo, so its filters are empty. The shortlist and film notes still save.
@@ -1228,6 +1234,7 @@ def build(out_dir=OUT):
         },
         'home': {
             'year': CURRENT_SEASON,
+            'collegeLabel': 'Sample College',
             'schools': [[tid, name] for tid, name, _ in sorted(COLLEGE_SCHOOLS, key=lambda x: x[1])],
             'field': {
                 'nba': [round(nba_field_pts, 4), round(nba_field_pts, 4)],

@@ -90,7 +90,7 @@ function standingsView(root,{state,field,games,selected,player}){
   const pro=state.league==='nba',year=data.home.year,past=state.season!==year,season=seasonLabel(state.season);
   const names=[...new Set(field.teams.map(t=>t.conference).filter(Boolean))].sort();
   const match=state.slug==='all'?null:findConference(names,state.slug),missing=state.slug!=='all'&&!match;
-  const everyone=pro?'NBA':'NCAA Division I',title=match||everyone;
+  const everyone=pro?'NBA':data.home.collegeLabel||'NCAA Division I',title=match||everyone;
   state.slug=match?standingsSlug(match):'all';
   const through=past?'Final':pro?release.nbaThrough:release.collegeThrough;
   const finite=Number.isFinite,share=r=>r&&r[0]+r[1]?r[0]/(r[0]+r[1]):null,record=r=>r?`${r[0]}–${r[1]}`:'—';

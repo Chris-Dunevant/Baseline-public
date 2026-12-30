@@ -76,7 +76,7 @@ function teamRankings({strip,pro,selected,field}){
 // The choice lasts while browsing. Like the opponent, it is not part of a link.
 function peerGroup(label,field,redraw){
   // Teams still to play have no figures, so they are not part of any group.
-  const {pro}=field,all=field.teams.filter(t=>t.games>0),everyone=pro?'NBA':'NCAA Division I';
+  const {pro}=field,all=field.teams.filter(t=>t.games>0),everyone=pro?'NBA':data.home.collegeLabel||'NCAA Division I';
   const teamsIn=n=>`${n} ${n===1?'team':'teams'}${all.length<field.teams.length?' with a game':''}`;
   const bar=document.createElement('div');bar.className='row';label.before(bar);bar.append(label);
   const select=add(add(bar,'label','Rank within'),'select');select.id='peerGroup';

@@ -316,6 +316,15 @@ class DemoBuildTests(unittest.TestCase):
     def test_player_names_are_not_shared(self):
         careers = load_js_assignment(self.site / 'bundle-careers.js')[1]
         self.assertEqual(len({r[0] for r in careers}), len({r[1] for r in careers}))
+        by_team = defaultdict(set)
+        for _, name, season, level, team, *_ in careers:
+            if season == demo.CURRENT_SEASON:
+                by_team[(level, team)].add(name)
+        for key, names in by_team.items():
+            firsts = [n.split()[0] for n in names]
+            lasts = [n.split()[-1] for n in names]
+            self.assertEqual(len(firsts), len(set(firsts)), (key, firsts))
+            self.assertEqual(len(lasts), len(set(lasts)), (key, lasts))
 
     def test_no_real_team_names_codes_or_outside_links(self):
         self.assertIn('const teamLinks={};', self.index)
@@ -383,6 +392,74 @@ class DemoBuildTests(unittest.TestCase):
         self.assertNotIn('recruitClass(', before_guard)
         for view in hidden_views:
             self.assertNotIn(f"view==='{view}'", before_guard, view)
+
+    def test_demo_college_label_and_print_and_lineup_styles(self):
+        self.assertEqual(self.data['home']['collegeLabel'], 'Sample College')
+        self.assertIn("data.home.collegeLabel||'NCAA Division I'", self.index)
+        self.assertIn('.teamLine button{border:0;padding:0;text-align:left;display:inline-flex;align-items:center}', self.index)
+        print_block = self.index.split('@media print{', 1)[1].split('\n}', 1)[0]
+        self.assertIn(':root[data-theme=dark]{color-scheme:light;--page:#fff;--text:#10222c;--dim:#4d616c;', print_block)
+        self.assertIn('header,.pageActions{display:none!important}', print_block)
+
+    def test_demo_browser_print_lineups_and_college_label(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest('Playwright not installed')
+        url = (self.site / 'index.html').as_uri()
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            page = browser.new_page(viewport={'width': 1280, 'height': 900})
+            page.set_default_timeout(8000)
+            page.goto(url)
+            page.wait_for_function("() => !document.body.classList.contains('booting')")
+            page.wait_for_selector('#collegeLeaders button')
+
+            # Dark-mode print uses the light palette and hides header + page actions.
+            page.click('#theme')
+            page.emulate_media(media='print')
+            regular = page.evaluate("""() => ({
+                bg: getComputedStyle(document.body).backgroundColor,
+                fg: getComputedStyle(document.body).color,
+                hdr: getComputedStyle(document.querySelector('header')).display,
+                actions: getComputedStyle(document.querySelector('.pageActions')).display,
+            })""")
+            self.assertEqual(regular, {'bg': 'rgb(255, 255, 255)', 'fg': 'rgb(16, 34, 44)', 'hdr': 'none', 'actions': 'none'})
+            page.emulate_media(media='screen')
+            page.locator('#collegeLeaders button').first.click()
+            page.wait_for_selector('#modal[open]')
+            page.click('#filmLog summary')
+            page.wait_for_selector('#makeBrief:not([disabled])')
+            page.click('#makeBrief')
+            page.wait_for_selector('#filmBrief[open]')
+            page.emulate_media(media='print')
+            brief_p = page.evaluate("() => getComputedStyle(document.querySelector('#filmBrief p')).color")
+            self.assertEqual(brief_p, 'rgb(77, 97, 108)')
+            page.emulate_media(media='screen')
+            page.keyboard.press('Escape')
+            page.keyboard.press('Escape')
+            page.click('#theme')
+
+            # Compare teams and standings label invented schools Sample College, not NCAA Division I.
+            page.click('#peerTable summary')
+            page.wait_for_selector('#peerGroup')
+            peer_text = page.locator('#peerTable').inner_text()
+            self.assertIn('Sample College', peer_text)
+            self.assertNotIn('NCAA Division I', peer_text)
+            page.goto(url + '#standings=college:all')
+            page.wait_for_selector('#standingsConference')
+            self.assertEqual(page.locator('h1').inner_text(), 'Sample College standings')
+            self.assertNotIn('NCAA Division I', page.locator('#standingsView').inner_text())
+
+            # NBA team lineup names flow inline instead of stacking one per line.
+            page.goto(url + '#team=nba:HBR')
+            page.wait_for_selector('#units .teamLine button')
+            tops = page.locator('#units .teamLine').first.locator('button').evaluate_all(
+                'bs => [getComputedStyle(bs[0]).display, new Set(bs.map(b => Math.round(b.getBoundingClientRect().top))).size]'
+            )
+            self.assertEqual(tops[0], 'inline-flex')
+            self.assertLess(tops[1], 5)
+            browser.close()
 
 
 if __name__ == '__main__':

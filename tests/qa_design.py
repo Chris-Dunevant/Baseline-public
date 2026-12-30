@@ -285,3 +285,29 @@ class Design(DashboardCase):
                     p = self.visit(view)
                     self.assertEqual(p.evaluate('Math.max(0,document.documentElement.scrollWidth-innerWidth)'), 0)
                     self.assertTrue(p.evaluate("[...document.querySelectorAll('dialog[open]')].every(el=>el.scrollWidth<=el.clientWidth)"))
+
+    def test_dark_mode_prints_in_light_colors(self):
+        p = self.visit('team')
+        self.theme('dark')
+        p.emulate_media(media='print')
+        try:
+            regular = p.evaluate("""() => ({
+                bg: getComputedStyle(document.body).backgroundColor,
+                fg: getComputedStyle(document.body).color,
+                hdr: getComputedStyle(document.querySelector('header')).display,
+                actions: getComputedStyle(document.querySelector('.pageActions')).display,
+            })""")
+            self.assertEqual(regular, {'bg': 'rgb(255, 255, 255)', 'fg': 'rgb(16, 34, 44)', 'hdr': 'none', 'actions': 'none'})
+        finally:
+            p.emulate_media(media='screen')
+            self.theme('light')
+
+    def test_nba_lineup_names_flow_inline(self):
+        self.page.set_viewport_size(DESKTOP)
+        p = self.visit('nbateam')
+        p.wait_for_selector('#units .teamLine button')
+        display, lines = p.locator('#units .teamLine').first.locator('button').evaluate_all(
+            'bs => [getComputedStyle(bs[0]).display, new Set(bs.map(b => Math.round(b.getBoundingClientRect().top))).size]'
+        )
+        self.assertEqual(display, 'inline-flex')
+        self.assertLess(lines, 5)

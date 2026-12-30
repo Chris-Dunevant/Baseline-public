@@ -268,7 +268,7 @@ function createScoutBoard(){
       if(state){note.value=state.note??'';marked=new Set(state.games);annotations=state.annotations??{}}
     }catch{}
     function save(){
-      if(!pins.has(key(r))){$('scoutPin').click()}
+      if(!pins.has(key(r))){$('scoutPin')?.click()}
       try{
         localStorage.setItem(storageKey,JSON.stringify({games:[...marked],note:note.value,annotations}));
         status.textContent=`${marked.size} queued · saved locally`;
@@ -344,6 +344,7 @@ function createScoutBoard(){
     add($('detail'),'p',`Position: ${fmt(r[SC.position])} · AST/TO: ${fmt(r[SC.ast_to])} · No ratio for zero turnovers or incomplete counts.`);
     add($('detail'),'p',`Shooting volume: ${fmt(r[SC.tpa_g])} 3PA/G (${fmt(attempts(r,'tpa_g'))}) · ${fmt(r[SC.fta_g])} FTA/G (${fmt(attempts(r,'fta_g'))}) in ${r[SC.gp]} positive-minute appearances, ${fmt(r[SC.minutes])} minutes.`);
     film(r);
+    if($('scout').hidden)return;
     const button=add($('detail'),'button');button.id='scoutPin';
     const label=()=>{button.textContent=pins.has(key(r))?'Remove from shortlist':'Add to shortlist'};
     label();button.onclick=()=>{

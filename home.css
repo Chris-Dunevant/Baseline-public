@@ -45,7 +45,7 @@
 .teamLine{gap:12px;justify-content:space-between;padding:6px 0;border-top:1px solid var(--edge);overflow-wrap:anywhere}
 .teamLine>div:first-child{flex:1;min-width:0}.teamLine>div:last-child{text-align:right;max-width:45%}
 .teamLine small{display:block}.teamLine strong{font-size:16px;white-space:nowrap}.teamLine img{flex-shrink:0}
-.teamLine button{border:0;padding:0;text-align:left;display:flex;align-items:center}.teamLine button:hover{background:none}
+.teamLine button{border:0;padding:0;text-align:left;display:inline-flex;align-items:center}.teamLine button:hover{background:none}
 .teamLine a{display:inline-flex;align-items:center;min-height:44px}
 .teamMeter{height:5px;background:var(--edge);margin-top:6px}.teamMeter i{display:block;background:var(--series1);height:100%}
 #teamContent #peerTable{border:0;padding:0}

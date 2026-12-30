@@ -69,6 +69,9 @@ dialog .row h2{flex:1 1 4em;min-width:0}
 #filmBrief{width:min(640px,95%);max-height:90vh;overflow:auto;overflow-wrap:anywhere}
 #filmBrief li{padding:6px 0}#filmBrief label{display:flex;align-items:center;gap:8px;min-height:44px}
 @media print{
+ :root[data-theme=dark]{color-scheme:light;--page:#fff;--text:#10222c;--dim:#4d616c;--edge:#d5dcdf;--fifth:#9fadb4;--line:#82959e;--good:#00695a;--warn:#a63f19;--high:#dcf5e8;--low:#fff0e5;--series1:#007969;--series2:#b84b16;--series3:#5269bd}
+ [data-theme=dark] dialog{--page:#fff}
+ header,.pageActions{display:none!important}
  body:has(#filmBrief[open])> :not(#filmBrief),#filmBrief .row{display:none!important}
  #filmBrief[open]{position:static;width:100%;height:auto;max-height:none;overflow:visible;color:#000;background:white;border:0;margin:0;padding:0}
  #filmBrief::backdrop{background:white}
@@ -109,6 +112,7 @@ nav button:hover{background:#203d4b}nav button[aria-pressed=true]{color:var(--mi
 #siteFinder{position:relative;flex:1 1 180px;min-width:0;max-width:500px;margin:auto;z-index:10}
 #siteSearch{width:100%;font-size:16px;background:#203f50;color:white;border-color:#79909c;padding-inline:12px}
 #siteSearch::placeholder{color:#dfebef}#siteSearch:focus{outline:2px solid var(--mint)}
+#siteFinder:has(#siteSearch:placeholder-shown):not(:focus-within)::after{content:'/';position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#dfebef;pointer-events:none;font-size:13px;line-height:1}
 #siteHits,#siteStatus:not(:empty){position:absolute;top:100%;width:100%;background:var(--ink);color:#fff;border-radius:4px;box-shadow:0 10px 25px #0004;max-height:48vh;overflow:auto}
 #siteHits>div,#siteStatus:not(:empty){padding:10px 12px;min-height:44px}
 #siteHits>div{cursor:pointer;display:flex;flex-wrap:wrap;gap:3px 10px;justify-content:space-between;align-items:center}
@@ -127,7 +131,7 @@ nav button:hover{background:#203d4b}nav button[aria-pressed=true]{color:var(--mi
 @media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}:is(td,th) button{min-height:44px}td,th{padding:5px 10px}}
 @media(max-width:740px){#siteFinder{order:1;flex-basis:100%;max-width:none}}
 @media(pointer:coarse){#pathways :is(td,th) button{min-height:44px}}
-@media(max-width:560px),(pointer:coarse){input,select,textarea{font-size:16px}}
+@media(max-width:560px),(pointer:coarse){input,select,textarea{font-size:16px}#siteFinder::after{display:none}}
 @media(max-width:560px){
   h1{font-size:22px;line-height:28px}.brand{font-size:19px}
   nav{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -219,7 +223,7 @@ const startupState=(()=>{
 <header><div class="bar"><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#aff5ca"/><path d="M1 20h38M20 1v38M7 6Q27 20 7 34M33 6Q13 20 33 34" stroke="#112b39" stroke-width="2" fill="none"/></svg>BASELINE</div><nav aria-label="Baseline">
   <button id="home" aria-pressed="true">Teams</button><button id="compare">Players</button><button id="paths">Pathways</button><button id="archive" hidden>History</button><button id="scout">Scouting</button><button id="nba" hidden>NBA Lab</button>
 </nav><div id="siteFinder" role="search">
-<input id="siteSearch" type="search" autocomplete="off" aria-label="Search Baseline" placeholder="Search Baseline  /" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="siteHits">
+<input id="siteSearch" type="search" autocomplete="off" aria-label="Search Baseline" placeholder="Search Baseline" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="siteHits">
 <div id="siteHits" role="listbox" aria-label="Search results" hidden></div><div id="siteStatus" role="status"></div>
 </div><small id="stamp"></small><button id="theme">Dark mode</button></div></header>
 <dialog id="filmBrief" aria-labelledby="briefTitle"></dialog>
