@@ -1739,6 +1739,43 @@ class DemoBuildTests(unittest.TestCase):
                 page.close()
             browser.close()
 
+    def test_sticky_table_header_focus_stays_uncovered(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest('Playwright not installed')
+        url = (self.site / 'index.html').as_uri()
+        uncovered = """() => {
+            const el = document.activeElement;
+            if (!el) return {ok: false, text: 'none'};
+            const r = el.getBoundingClientRect();
+            const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            return {ok: !!hit && (hit === el || el.contains(hit)), text: el.textContent.trim().slice(0, 20), hit: hit ? hit.textContent.trim().slice(0, 20) : 'null'};
+        }"""
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            page = browser.new_page(viewport={'width': 390, 'height': 844})
+            page.set_default_timeout(8000)
+            for h, sel in (
+                ('#view=nba', '#nbaTable'),
+                ('#view=compare', '#lines'),
+                ('#standings=college:all', '#standings'),
+            ):
+                page.goto(url + h)
+                page.wait_for_selector(sel + ' thead button')
+                btns = page.locator(sel + ' thead button')
+                n = btns.count()
+                btns.first.focus()
+                for step in range(1, n):
+                    page.keyboard.press('Tab')
+                    res = page.evaluate(uncovered)
+                    self.assertTrue(res['ok'], (h, 'fwd', step, res))
+                for step in range(n - 1):
+                    page.keyboard.press('Shift+Tab')
+                    res = page.evaluate(uncovered)
+                    self.assertTrue(res['ok'], (h, 'back', step, res))
+            browser.close()
+
     def test_demo_saved_notice_omits_hidden_scouting_items(self):
         try:
             from playwright.sync_api import sync_playwright

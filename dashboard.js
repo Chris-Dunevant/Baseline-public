@@ -683,19 +683,23 @@ document.addEventListener('click',e=>{if(e.target.closest('a[href]'))saveScroll(
 document.addEventListener('focusin',({target})=>{
   if(!target.matches?.(':focus-visible'))return;
   const box=target.closest('#lines,.scroller,.standingsScroll,.boxScroll,#scoutCompare,#filmLog .filmRows');
-  const cell=box&&target.closest('tbody td,tbody th,tfoot td,tfoot th');
+  const cell=box&&target.closest('thead th,tbody td,tbody th,tfoot td,tfoot th');
   if(!cell)return;
-  const table=cell.closest('table'),row=cell.parentElement,head=table?.tHead;
+  const table=cell.closest('table'),row=cell.parentElement,head=table?.tHead,inHead=row.parentElement===head;
   const headSticky=head?.rows[0]?.cells[0]&&getComputedStyle(head.rows[0].cells[0]).position==='sticky';
-  const stickyCol=[...row.cells].find(c=>getComputedStyle(c).position==='sticky');
-  const hr=headSticky&&box.scrollHeight>box.clientHeight?head.getBoundingClientRect():null;
+  const stickyCol=[...row.cells].find(c=>{const s=getComputedStyle(c);return s.position==='sticky'&&s.left!=='auto'});
+  const hr=!inHead&&headSticky&&box.scrollHeight>box.clientHeight?head.getBoundingClientRect():null;
   const sr=stickyCol&&box.scrollWidth>box.clientWidth?stickyCol.getBoundingClientRect():null;
   if(hr)box.style.setProperty('--sticky-top',Math.ceil(hr.height)+1+'px');
   if(sr)box.style.setProperty('--sticky-left',Math.ceil(sr.width)+1+'px');
   target.scrollIntoView({block:'nearest',inline:'nearest'});
   const r=target.getBoundingClientRect();
   if(hr){const top=head.getBoundingClientRect().bottom;if(r.top<top)box.scrollTop-=top-r.top}
-  if(sr&&!stickyCol.contains(target)){const left=stickyCol.getBoundingClientRect().right;if(r.left<left)box.scrollLeft-=left-r.left}
+  if(sr&&!stickyCol.contains(target)){
+    const left=stickyCol.getBoundingClientRect().right,right=box.getBoundingClientRect().right;
+    if(r.left<left)box.scrollLeft-=left-r.left;
+    else if(r.right>right)box.scrollLeft+=r.right-right;
+  }
 });
 function recordView(hash){
   if(restoring||location.hash===hash)return;

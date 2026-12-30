@@ -46,8 +46,8 @@ thead th{color:var(--dim);font-size:.8125rem;font-weight:600;border-color:var(--
 thead th button{min-width:24px}:is(#lines,#nbaTable) thead th button{padding-inline:3px;margin-inline:-3px}
 td:first-child,th:first-child{position:sticky;left:0;text-align:left;background:var(--page);font-weight:600}th:first-child{z-index:2}
 :is(#lines,.scroller,.standingsScroll,.boxScroll,#scoutCompare,#filmLog .filmRows) tbody :is(a,button,input,select){scroll-margin-top:var(--sticky-top,3rem)}
-:is(#lines,.scroller,.boxScroll,#scoutCompare,#filmLog .filmRows) tbody :is(td,th):not(:first-child) :is(a,button,input,select){scroll-margin-left:var(--sticky-left,10rem)}
-.standingsScroll tbody :not(.name) :is(a,button,input,select){scroll-margin-left:var(--sticky-left,10rem)}
+:is(#lines,.scroller,.boxScroll,#scoutCompare,#filmLog .filmRows) :is(thead,tbody) :is(td,th):not(:first-child) :is(a,button,input,select){scroll-margin-left:var(--sticky-left,10rem)}
+.standingsScroll :is(thead,tbody) :not(.name) :is(a,button,input,select){scroll-margin-left:var(--sticky-left,10rem)}
 tbody tr:nth-child(5n)>*{border-color:var(--fifth)}tr:hover td{background:var(--high)}
 td.text,th.text{text-align:left}
 .hot{background:var(--high)!important;color:var(--good);font-weight:bold}
