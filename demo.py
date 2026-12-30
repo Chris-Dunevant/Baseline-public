@@ -953,6 +953,19 @@ def assemble_demo_html(data):
         ("Source: ${league==='nba'?'NBA Stats and ESPN':'hoopR and ESPN'}.", 'Source: invented sample games.'),
         ('Source: NBA Stats via hoopR and ESPN.', 'Source: invented sample games.'),
         ("early-season events, as ESPN\\'s do.", 'early-season events.'),
+        ('` · hoopR ${r[SC.athlete_id]}`', '` · Invented player ${r[SC.athlete_id]}`'),
+        ("add(box,'small',`Source: hoopR ${r[SC.athlete_id]} · positive-minute", "add(box,'small',`SAMPLE DATA: this player and every number here are invented. Positive-minute"),
+        ('Membership filters apply to reported groups, not all stints. Available from 2007–08.', 'Membership filters apply to every group that shared the floor.'),
+        ('Game history includes dated scores back to 1949–50 where available. Earlier scores may lack player boxes. ', 'Game history covers the two invented seasons. '),
+        ('In 2017–18 through 2025–26, after 10 games the expected win share missed the rest-of-season win percentage by 11.1 percentage points on average, versus 12.3 for the actual win percentage. The smaller differences after 20 and 40 games were inconclusive. This describes games played, not future wins or luck. College results did not consistently improve.',
+         'This describes games played, not future wins or luck.'),
+        ('// In 2022–26, net rating over five conference games correlated .64 with the rest of the schedule, against .42 over one.\n', ''),
+        ('Shot-event coverage and locations vary by season. Corner threes estimated from coordinates.', 'Shot locations are invented.'),
+        ('<option>5</option><option>4</option><option>3</option><option>2</option>', '<option>5</option><option>2</option>'),
+        ('NBA season ratings and possessions come from NBA Stats.', 'Here every possession is simulated.'),
+        (' We fit k = 14.1 to 2007–08 through 2016–17 regular seasons.', ' The formula uses k = 14.1.'),
+        # The scouting board is not part of the demo, so its filters are empty. The shortlist and film notes still save.
+        ('    pageLinks.scoutFilters();\n    if(returningToEvidence())return;', "    if(!$('conf').options.length)return;\n    pageLinks.scoutFilters();\n    if(returningToEvidence())return;"),
         ("Brief appearances ESPN lists as 0 minutes count, so games played can be higher than on player profiles.", ''),
     ):
         html = replace_once(html, real, invented)

@@ -345,6 +345,12 @@ class DemoBuildTests(unittest.TestCase):
                     f'Real team name {name!r} found in {path.name}',
                 )
 
+    def test_invented_numbers_are_never_credited_to_a_real_source(self):
+        html = (self.site/'index.html').read_text()
+        self.assertIn('SAMPLE DATA: this player and every number here are invented.', html)  # In the brief, so it prints too.
+        for text in ('Source: hoopR', '· hoopR ${', 'estimated from coordinates', '11.1 percentage points', 'correlated .64', 'come from NBA Stats'):
+            self.assertNotIn(text, html)
+
     def test_hidden_views_skip_restore_initialization(self):
         tabs_match = re.search(r"const tabs=\[([^\]]+)\]\.map\(\$\);", self.index)
         self.assertIsNotNone(tabs_match)

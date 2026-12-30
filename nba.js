@@ -449,7 +449,7 @@ function createNBALab(){
       })}));
       add(panel,'p',`${games.length} logged appearances, oldest first. Trailing means require a full window with points. Venue and window filters apply; teammate splits do not.`);
       const chart=add(panel,'div');
-      ledgerViews.trend(series,dates.map((_,i)=>i+1),false,chart,'Rolling points per game by appearance');
+      ledgerViews.trend(series,dates.map((_,i)=>String(i+1)),false,chart,'Rolling points per game by appearance');
       for(const [i,s] of series.entries())add(panel,'b',s.name+'  ').style.color=colors[i];
       grid(panel,['Date','5 GP','10 GP'],dates.map((date,i)=>[date,...series.map(s=>s.points[i][1])]));
     }
