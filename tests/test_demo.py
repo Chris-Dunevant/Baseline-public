@@ -361,9 +361,10 @@ class DemoBuildTests(unittest.TestCase):
         self.assertEqual(self.data['collegeLogos'], [])
         self.assertEqual(self.data['conferenceLogos'], {})
 
-        # Unsupported tabs are hidden in the demo HTML.
-        for hidden_id in ('paths', 'archive', 'scout', 'recruiting', 'transfers', 'quality', 'methods'):
+        # Unsupported tabs are hidden in the demo HTML; Methods and definitions stays accessible.
+        for hidden_id in ('paths', 'archive', 'scout', 'recruiting', 'transfers', 'quality'):
             self.assertRegex(self.index, rf'id="{hidden_id}"[^>]*\bhidden\b', hidden_id)
+        self.assertIn('<footer><a id="methods" href="#view=methods">Methods and definitions</a>', self.index)
 
         forbidden_domains = ('instagram.com', 'reddit.com', 'sportslogos.net', 'databallr.com')
         for path in sorted(self.site.iterdir()):
@@ -393,7 +394,7 @@ class DemoBuildTests(unittest.TestCase):
         tabs_match = re.search(r"const tabs=\[([^\]]+)\]\.map\(\$\);", self.index)
         self.assertIsNotNone(tabs_match)
         tab_ids = re.findall(r"'([^']+)'", tabs_match.group(1))
-        hidden_views = ('scout', 'recruiting', 'transfers', 'quality', 'archive', 'methods')
+        hidden_views = ('scout', 'recruiting', 'transfers', 'quality', 'archive')
         for view in hidden_views:
             self.assertIn(view, tab_ids)
             self.assertRegex(self.index, rf'id="{view}"[^>]*\bhidden\b', view)
@@ -801,15 +802,15 @@ class DemoBuildTests(unittest.TestCase):
                 self.assertTrue(expected_site_keys <= keys_before, (theme, expected_site_keys - keys_before))
                 film_keys = [k for k in keys_before if re.fullmatch(r'baseline\.film\.v1\.\d+:\d+:\d+', k)]
                 self.assertEqual(len(film_keys), 1, (theme, keys_before))
-                self.assertFalse(page.is_visible('#methods'))
+                self.assertTrue(page.is_visible('#methods'))
                 self.assertFalse(page.is_visible('#definitions'))
-                summary = page.locator('#savedData summary')
-                summary.focus()
+                methods_link = page.locator('#methods')
+                methods_link.focus()
                 page.keyboard.press('Enter')
+                page.wait_for_selector('#definitions:visible')
                 self.assertIn('private film notes', page.inner_text('#savedItems'))
                 clear = page.locator('#clearSaved')
-                for target in (summary, clear):
-                    self.assertGreaterEqual(target.bounding_box()['height'], 44)
+                self.assertGreaterEqual(clear.bounding_box()['height'], 44)
                 self.assertEqual(page.evaluate('document.documentElement.scrollWidth-innerWidth'), 0)
                 # Declining keeps everything; notes cannot be recovered.
                 page.once('dialog', lambda d: d.dismiss())
@@ -818,7 +819,7 @@ class DemoBuildTests(unittest.TestCase):
                 page.once('dialog', lambda d: d.accept())
                 with page.expect_navigation():
                     clear.press('Enter')
-                page.wait_for_selector('#collegeLeaders button')
+                page.wait_for_selector('#definitions:visible')
                 self.assertEqual(
                     sorted(page.evaluate('Object.keys(localStorage)')),
                     ['another.site', 'baseline.other', 'pathways.preferences'],
@@ -2138,7 +2139,8 @@ class DemoBuildTests(unittest.TestCase):
             page.goto((self.site / 'index.html').as_uri())
             page.wait_for_selector('#collegeLeaders button')
             self.assertTrue(page.evaluate("document.querySelector('#scout').hidden"))
-            page.click('#savedData summary')
+            page.click('#methods')
+            page.wait_for_selector('#definitions:visible')
             text = page.inner_text('#savedItems')
             self.assertNotIn('Scouting', text)
             self.assertIn('private film notes', text)
@@ -2274,6 +2276,49 @@ class DemoBuildTests(unittest.TestCase):
         )
         for league, _, _, first, last in self.data['home']['ranges']:
             self.assertEqual((first, last), (demo.PRIOR_SEASON, demo.CURRENT_SEASON), league)
+
+    def test_demo_methods_visible_and_accurate(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest('Playwright not installed')
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            page = browser.new_page(viewport={'width': 1280, 'height': 900})
+            page.set_default_timeout(8000)
+            url = (self.site / 'index.html').as_uri()
+            page.goto(url)
+            page.wait_for_selector('#collegeLeaders button')
+            self.assertTrue(page.is_visible('#methods'))
+            page.click('#methods')
+            page.wait_for_selector('#definitions:visible')
+            self.assertEqual(page.inner_text('h1'), 'Methods and definitions')
+            self.assertTrue(page.is_visible('#sourceDates'))
+            self.assertFalse(page.is_visible('#quality'))
+            body = page.inner_text('#definitions')
+            dates = page.inner_text('#sourceDates')
+            self.assertIn('Fixed sample build, not a live feed.', dates)
+            for required in (
+                'Here every possession is simulated.',
+                'College team rosters pool games using minutes and weight free throws at 0.475 for usage.',
+                'NBA Lab computes usage and assist shares from simulated on-court possessions.',
+                'overlapping back-to-back five-game stretches across the two simulated seasons (2024–25 and 2025–26)',
+                'invented from a fixed random seed',
+                'Game logs match season totals exactly.',
+            ):
+                self.assertIn(required, body, required)
+            for forbidden in (
+                'ESPN', 'hoopR', 'NBA Stats', 'Sports Reference', 'Bart Torvik',
+                '247Sports', 'Rivals', 'RSCI', 'Sumitro', 'FiveThirtyEight', 'Eoin',
+                'published ratings', 'ten completed', 'Recruiting follows',
+                'Scouting’s SOS', 'zero minutes', 'including overtime', 'Data coverage',
+            ):
+                self.assertNotIn(forbidden, body, forbidden)
+            # Direct #view=methods deep link also opens Methods cleanly.
+            page.goto(url + '#view=methods')
+            page.wait_for_selector('#definitions:visible')
+            self.assertEqual(page.inner_text('h1'), 'Methods and definitions')
+            browser.close()
 
 
 if __name__ == '__main__':

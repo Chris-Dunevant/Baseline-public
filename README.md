@@ -56,7 +56,7 @@ python demo.py
 python -m http.server 9100 --bind 127.0.0.1 --directory demo-site
 ```
 
-Open `http://127.0.0.1:9100/` for the team page (with "What changed?"), player comparison and NBA Lab. The other tabs need real data, so the demo hides them.
+Open `http://127.0.0.1:9100/` for the team page (with "What changed?"), player comparison, NBA Lab and Methods and definitions. The other tabs need real data, so the demo hides them.
 
 ## Run the tests
 

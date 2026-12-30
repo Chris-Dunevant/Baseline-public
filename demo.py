@@ -924,18 +924,13 @@ def assemble_demo_html(data):
     )
     html = replace_once(
         html,
-        '<a id="quality" class="evidenceLink" href="#view=quality">Data coverage</a>',
-        '<a id="quality" class="evidenceLink" href="#view=quality" hidden>Data coverage</a>',
+        '<h2><a id="quality" class="evidenceLink" href="#view=quality">Data coverage</a></h2>\n<p>Games, player rows and scoring gaps by season.</p>',
+        '<h2 hidden><a id="quality" class="evidenceLink" href="#view=quality" hidden>Data coverage</a></h2>',
     )
     html = replace_once(
         html,
         '<p style="margin:20px 0 0"><small>Team logos: <a href="https://www.sportslogos.net/" target="_blank" rel="noopener noreferrer">Chris Creamer’s SportsLogos.Net</a><span id="overlayCredit"></span> Season photos: NBA team archives and Los Angeles Lakers media guide.</small></p>',
         '<p style="margin:20px 0 0"><small>Sample data only: invented teams, players and games. No real team marks, logos or photos.<span id="overlayCredit"></span></small></p>',
-    )
-    html = replace_once(
-        html,
-        '<footer><a id="methods" href="#view=methods">Methods and definitions</a>',
-        '<footer><a id="methods" href="#view=methods" hidden>Methods and definitions</a>',
     )
     html = replace_once(
         html,
@@ -988,28 +983,30 @@ def assemble_demo_html(data):
         ('<select id="level"><option value="">All levels</option><option>College</option><option>NBA</option><option>High school</option><option>EuroLeague</option></select>',
          '<select id="level"><option value="">All levels</option><option>College</option><option>NBA</option></select>'),
         ('NBA season ratings and possessions come from NBA Stats.', 'Here every possession is simulated.'),
+        ('where PF and PA are total points scored and allowed, including overtime.', 'where PF and PA are total points scored and allowed.'),
         (' We fit k = 14.1 to 2007–08 through 2016–17 regular seasons.', ' The formula uses k = 14.1.'),
+        ('College conference records exclude early-season events and conference tournaments.', 'College conference records count games against the same conference.'),
+        ('The NBA has no such view because its published ratings cover whole seasons.', 'The NBA has no such view; its team ratings cover the full season.'),
+        ('Totals include everyone, with separate rows by team. College leaders count brief appearances listed as zero minutes; scouting requires positive minutes.',
+         'Totals include every player who appeared.'),
+        ('Scouting pools score-checked games using minutes and weights free throws at 0.475 for usage. Game box and Scouting figures are estimates, not tracked possessions. NBA Lab shows the usage and assist percentages published by NBA Stats.',
+         'College team rosters pool games using minutes and weight free throws at 0.475 for usage. College game-box and roster shares are estimates, not tracked possessions. NBA Lab computes usage and assist shares from simulated on-court possessions.'),
+        ('NBA estimates are scaled so the season matches the published ratings.', 'NBA estimates are scaled so the season matches the simulated season ratings.'),
         ('The typical range covers 8 in 10 changes in margin between back-to-back five-game stretches over the last ten completed regular seasons (including college conference tournaments).',
          f'The typical range covers 8 in 10 changes in margin between overlapping back-to-back five-game stretches across the two simulated seasons ({PRIOR_SEASON - 1}–{str(PRIOR_SEASON)[-2:]} and {CURRENT_SEASON - 1}–{str(CURRENT_SEASON)[-2:]}).'),
+        ('Scouting’s SOS averages opponents’ season win %, excluding the matchup itself. Scouting form compares the last five appearances with up to ten before them.',
+         'College player profiles compare the last five appearances with up to ten before them.'),
+        ('<p>Recruiting follows top-100 recruits through the five drafts and five NBA seasons that start the year after their class. For the class of 2015, that means the 2016–2020 drafts and the 2016–17 to 2020–21 seasons. Incomplete windows are excluded. Transfers compare consecutive seasons with at least ten games and known scoring averages in each. Matched changes subtract the average change for stayers in the same season, class, five-point scoring band and ten-game band. This isn’t a causal effect.</p>\n', ''),
+        ('<h2>Sources and gaps</h2>\n'
+         '<p>College games come from ESPN, mostly through hoopR. NBA games and NBA Lab use NBA Stats through hoopR, with ESPN filling in the newest finals. Historical college standings come from Sports Reference. Other sources include Bart Torvik (college player seasons), 247Sports, Rivals/On3 and RSCI (recruiting), and Sumitro Datta, FiveThirtyEight and Eoin A. Moore (NBA before 1996–97). Provisional means the season is in progress and results may change. Finals, ratings and tracking can cover different dates. Game logs may be incomplete or disagree with season totals. A dash means unavailable, not zero. Dates and the data coverage report are at the top of this page. Seasons show both years, such as 2026–27; most CSV files list only the ending year, 2027.</p>',
+         '<h2>Sample data and dates</h2>\n'
+         f'<p>Every team, player and game in this demo is invented from a fixed random seed, simulated possession by possession across two seasons ({PRIOR_SEASON - 1}–{str(PRIOR_SEASON)[-2:]} and {CURRENT_SEASON - 1}–{str(CURRENT_SEASON)[-2:]}), with generated {ALUMNI_COLLEGE_SEASON - 1}–{str(ALUMNI_COLLEGE_SEASON)[-2:]} college totals for NBA alumni. Game logs match season totals exactly. A dash means unavailable, not zero. Sample season dates are shown at the top of this page. Seasons show both years, such as {CURRENT_SEASON - 1}–{str(CURRENT_SEASON)[-2:]}; most CSV files list only the ending year, {CURRENT_SEASON}.</p>'),
+        ('Build time is not a feed refresh.', 'Fixed sample build, not a live feed.'),
         # The scouting board is not part of the demo, so its filters are empty. The shortlist and film notes still save.
         ('    pageLinks.scoutFilters();\n    if(returningToEvidence())return;', "    if(!$('conf').options.length)return;\n    pageLinks.scoutFilters();\n    if(returningToEvidence())return;"),
         ("Brief appearances ESPN lists as 0 minutes count, so games played can be higher than on player profiles.", ''),
     ):
         html = replace_once(html, real, invented)
-
-    # Methods is hidden here, so its "Saved in this browser" section moves to the footer.
-    start = html.index('<h2 id="savedData">')
-    saved = html[start:html.index('</article>', start)]
-    html = html.replace(saved, '', 1)
-    saved = replace_once(saved, '<h2 id="savedData">Saved in this browser</h2>',
-                         '<details id="savedData"><summary>Saved in this browser</summary>') + '</details>'
-    html = replace_once(html, 'rel="noopener noreferrer">Send feedback</a>',
-                        'rel="noopener noreferrer">Send feedback</a>' + saved)
-    # Clearing reloads the page, so open the section again to show the result.
-    html = replace_once(html, "$('clearStatus').textContent='Saved data cleared.';",
-                        "$('savedData').open=true;$('clearStatus').textContent='Saved data cleared.';")
-    html = replace_once(html, '</style>',
-                        '#savedData{max-width:74ch}#savedData summary{line-height:2.75rem;cursor:pointer}</style>')
 
     # 5. Replace real NBA conference codes, real default team/player IDs, and real-team comments/notes.
     east_js = ' '.join(NBA_EAST_CODES)
