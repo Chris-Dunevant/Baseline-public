@@ -137,7 +137,7 @@ function createNBALab(){
       $('export').disabled=$('copyLink').hidden=true;$n('Table').replaceChildren();$n('Page').textContent='Loading…';
       const size=val('Size');
       if(lineupSlice?.year!==y || lineupSlice.size!==size){
-        drawable=false;list=listed=pool=[];$n('Pages').hidden=true;$n('Chart').replaceChildren();$n('Ranks').replaceChildren();for(const id of ['PlotTitle','Hover','Count'])$n(id).textContent='';
+        drawable=false;list=listed=pool=[];$n('Pages').hidden=true;$n('Chart').replaceChildren();$n('Ranks').replaceChildren();$n('Ranks').removeAttribute('aria-labelledby');for(const id of ['PlotTitle','Hover','Count'])$n(id).textContent='';
         try{
           const seasonData=await load(y);
           if(rev!==revision)return;

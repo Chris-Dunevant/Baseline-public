@@ -1919,6 +1919,26 @@ class DemoBuildTests(unittest.TestCase):
                 if expect_aside:
                     asides = [name for r, name in roles if r == 'complementary']
                     self.assertTrue(asides and all(asides), (h, 'unnamed complementary', asides))
+            # Emptying #nbaRanks on a failed lineup load must not leave an unnamed complementary landmark.
+            page.goto(url + '#view=nba')
+            page.wait_for_selector('#nbaTable tbody button')
+            page.fill('#nbaSearch', 'zzzzzz_no_match')
+            nodes = cdp.send('Accessibility.getFullAXTree')['nodes']
+            asides = [n.get('name', {}).get('value', '') for n in nodes
+                      if not n.get('ignored') and n.get('role', {}).get('value') == 'complementary']
+            self.assertTrue(asides and all(asides) and asides[0] != 'Leaders', ('empty filter', asides))
+            page.fill('#nbaSearch', '')
+            page.evaluate("""() => {
+                const src = Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype, 'src');
+                Object.defineProperty(HTMLScriptElement.prototype, 'src', {...src,
+                    set(v) { src.set.call(this, /nba-\\d+\\.js/.test(v) ? 'missing.js' : v); }});
+            }""")
+            page.select_option('#nbaMode', 'lineups')
+            page.wait_for_selector('#nbaTable[data-error]')
+            nodes = cdp.send('Accessibility.getFullAXTree')['nodes']
+            asides = [n.get('name', {}).get('value', '') for n in nodes
+                      if not n.get('ignored') and n.get('role', {}).get('value') == 'complementary']
+            self.assertEqual(asides, ['Leaders'], ('failed lineups', asides))
             # Consistent light-mode focus outline inside footer and outside-<main> dialogs.
             page.goto(url + '#team=college:9001')
             page.wait_for_selector('#collegeLeaders button')
