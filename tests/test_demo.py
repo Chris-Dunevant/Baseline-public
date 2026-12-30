@@ -460,7 +460,8 @@ class DemoBuildTests(unittest.TestCase):
 
     def test_demo_hides_nba_photo_count(self):
         self.assertNotIn('Photos:', self.index)
-        self.assertIn('Select a player for shot mix, game logs and comparison. + includes other teams.', self.index)
+        self.assertIn('Select a player for shot mix, game logs and comparison.', self.index)
+        self.assertNotIn('+ includes other teams.', self.index)
 
     def test_demo_college_label_and_print_and_lineup_styles(self):
         self.assertEqual(self.data['home']['collegeLabel'], 'Sample College')
@@ -2223,6 +2224,44 @@ class DemoBuildTests(unittest.TestCase):
             foot = page.inner_text('.homeFoot')
             self.assertIn('are omitted', foot)
             self.assertNotIn('portal entries', foot)
+            browser.close()
+
+    def test_demo_nba_notes_match_simulated_data(self):
+        for stale in (
+            'Only published groups are included',
+            'minute shares are not shares of all team minutes',
+            '+ includes other teams',
+            'A + after a team means totals include multiple teams',
+            'multiple NBA teams',
+            'No verified photo for this season',
+            'no verified photo for this season',
+        ):
+            self.assertNotIn(stale, self.index, stale)
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest('Playwright not installed')
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            page = browser.new_page(viewport={'width': 1280, 'height': 900})
+            page.set_default_timeout(8000)
+            url = (self.site / 'index.html').as_uri()
+            page.goto(url + '#team=nba:HBR')
+            page.wait_for_selector('#units')
+            nba_foot = page.inner_text('p.homeFoot')
+            self.assertIn('Every five-man unit and pair that shared the floor is included', nba_foot)
+            self.assertIn('minute shares cover all team minutes', nba_foot)
+            page.goto(url + '#view=nba')
+            page.wait_for_selector('#nbaTable tbody tr')
+            self.assertEqual(
+                page.inner_text('#nbaNote').strip(),
+                'Select a player for shot mix, game logs and comparison.',
+            )
+            page.click('#nbaLab > details summary')
+            details_text = page.inner_text('#nbaLab > details')
+            self.assertNotIn('multiple teams', details_text)
+            self.assertNotIn('verified photo', details_text)
+            self.assertIn('Initials are placeholders', details_text)
             browser.close()
 
 

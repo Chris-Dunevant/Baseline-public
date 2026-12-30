@@ -950,18 +950,24 @@ def assemble_demo_html(data):
     )
 
     for real, invented in (
-        ('Regular season only. Source: NBA Stats via sportsdataverse / hoopR. CSV files list the ending year.',
-         'Every number is invented: games are simulated one possession at a time and added up. CSV files list the ending year.'),
+        ('<p>Regular season only. Source: NBA Stats via sportsdataverse / hoopR. CSV files list the ending year. '
+         'A + after a team means totals include multiple teams; the displayed team is the reported team. '
+         'Team figures come from separate team totals. A dash means unavailable. Initials mean no verified photo for this season.</p>',
+         '<p>Every number is invented: games are simulated one possession at a time and added up. CSV files list the ending year. '
+         'A dash means unavailable. Initials are placeholders; this demo includes no player photos.</p>'),
         ('Tracking starts in 2013–14. Combine measures use the latest entry from the year the season began or earlier. '
          'Lineups start in 2007–08 and cover the 2,000 reported groups per size and season, not every stint.',
          'Lineups cover every five-man unit and pair that shared the floor.'),
         ("Source: ${league==='nba'?'NBA Stats and ESPN':'hoopR and ESPN'}.", 'Source: invented sample games.'),
-        ('Source: NBA Stats via hoopR and ESPN.', 'Source: invented sample games.'),
+        ('Only published groups are included; minute shares are not shares of all team minutes. Source: NBA Stats via hoopR and ESPN.',
+         'Every five-man unit and pair that shared the floor is included; minute shares cover all team minutes. Source: invented sample games.'),
         ("early-season events, as ESPN\\'s do.", 'early-season events.'),
         ('` · hoopR ${r[SC.athlete_id]}`', '` · Invented player ${r[SC.athlete_id]}`'),
         ("add(box,'small',`Source: hoopR ${r[SC.athlete_id]} · positive-minute", "add(box,'small',`SAMPLE DATA: this player and every number here are invented. Positive-minute"),
         ('Membership filters apply to reported groups, not all stints. Available from 2007–08.', 'Membership filters apply to every group that shared the floor.'),
-        (' Photos: ${players.filter(p=>p.season===y&&p.photo).length} of ${players.filter(p=>p.season===y).length} this season. Initials indicate unavailable images.', ''),
+        (' + includes other teams. Photos: ${players.filter(p=>p.season===y&&p.photo).length} of ${players.filter(p=>p.season===y).length} this season. Initials indicate unavailable images.', ''),
+        ("a.title='No verified photo for this season'", "a.title='Sample player initials'"),
+        ('NBA alumni require a linked college season; + includes multiple NBA teams.', 'NBA alumni require a linked college season.'),
         ('Game history includes dated scores back to 1949–50 where available. Earlier scores may lack player boxes. ', 'Team game history covers one season, so earlier-year game history, program history and transfers are omitted; player histories go back further. '),
         ('Transfers are observed school changes in consecutive playing seasons, not portal entries. ', ''),
         ('    history(team,boxes);\n    programRecord(team.record);\n', ''),
