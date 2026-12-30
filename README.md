@@ -28,9 +28,9 @@ A private beta is running with invited testers. [Contact me on GitHub](https://g
 | Step | Code |
 | --- | --- |
 | Source database, checks and migrations (SQLite) | `dev.py`, `pipeline.py`, `migrations/`, `sql/` |
-| Imports checked against recorded SHA-256 fingerprints | `boxes.py`, `nba_feed.py`, `history.py`, `current.py` |
-| Analytics tables and exports (DuckDB) | `research.py`, `nba_lab.py`, `team_home.py` |
-| Page assembly and data bundles | `dashboard_data.py`, `nba_bundle.py` |
+| Imports checked against recorded SHA-256 fingerprints | `boxes.py`, `nba_feed.py`, `nba_lab.py`, `history.py`, `current.py` |
+| Analytics tables and exports (DuckDB) | `research.py` |
+| Page assembly and data bundles | `dashboard_data.py`, `nba_bundle.py`, `team_home.py` |
 | Dashboard (no framework) | `dashboard.*`, `home.*`, `nba.*` and the other `.js` files |
 | Release with a backup and file-by-file verification | `publish_nba.py` |
 | Demo with invented data | `demo.py` |

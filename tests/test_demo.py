@@ -2320,6 +2320,21 @@ class DemoBuildTests(unittest.TestCase):
             self.assertEqual(page.inner_text('h1'), 'Methods and definitions')
             browser.close()
 
+    def test_readme_architecture_table_places_nba_lab_and_team_home(self):
+        readme = (Path(__file__).resolve().parent.parent / 'README.md').read_text(encoding='utf8')
+        section = readme.split('## How it works', 1)[1].split('\n## ', 1)[0]
+        rows = {}
+        for line in section.splitlines():
+            if line.startswith('|') and '---' not in line:
+                cells = [c.strip() for c in line.strip('|').split('|')]
+                if len(cells) == 2 and cells[0] != 'Step':
+                    rows[cells[0]] = cells[1]
+        self.assertIn('`nba_lab.py`', rows['Imports checked against recorded SHA-256 fingerprints'])
+        self.assertNotIn('`nba_lab.py`', rows['Analytics tables and exports (DuckDB)'])
+        self.assertNotIn('`team_home.py`', rows['Analytics tables and exports (DuckDB)'])
+        self.assertIn('`research.py`', rows['Analytics tables and exports (DuckDB)'])
+        self.assertIn('`team_home.py`', rows['Page assembly and data bundles'])
+
 
 if __name__ == '__main__':
     unittest.main()
