@@ -320,7 +320,7 @@ function recruitDetail(){
       `Difference = ${other} rank minus ${provider} rank. Not linked does not mean unranked. Outcomes use the full ${provider} band.`;
     extra.push('Peer provider','Peer rank','Rank difference');
   }
-  const table=add(box,'table'),title=table.createTHead().insertRow();
+  const table=add(box,'table'),title=table.createTHead().insertRow();table.setAttribute('aria-label','Ranked recruits');
   for(const col of ['Rank','Player',...(other?['Peer rank','Difference']:[]),'Draft','NBA seasons','NBA GP','NBA PPG','Schools'])add(title,'th',col).scope='col';
   const body=table.createTBody();
   const exported=[];

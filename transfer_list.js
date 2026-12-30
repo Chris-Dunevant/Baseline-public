@@ -61,10 +61,10 @@ function transferList(activeView){
     box.replaceChildren();csv.disabled=!filtered.length;
     status.textContent=filtered.length?`${fmt(filtered.length)} of ${fmt(records.length)} movers · MPG shown only for matching game and point totals.`:'No transfers match these filters.';
     if(!filtered.length)return;
-    const table=add(box,'table');table.dataset.year=year.value;
+    const table=add(box,'table');table.dataset.year=year.value;table.setAttribute('aria-label','Individual transfers');
     const header=table.createTHead().insertRow();
     labels.forEach((label,i)=>{
-      const col=i+1,th=add(header,'th'),button=add(th,'button',label);
+      const col=i+1,th=add(header,'th'),button=add(th,'button',label);th.scope='col';
       if(col<=3||col===13)th.className='text';
       if(col===index){th.setAttribute('aria-sort',direction===1?'ascending':'descending');button.append(direction===1?' ↑':' ↓');button.setAttribute('aria-label',label)}
       button.onclick=()=>{

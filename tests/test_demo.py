@@ -2001,6 +2001,41 @@ class DemoBuildTests(unittest.TestCase):
             page.locator('#nbaCard button', has_text='Compare season').click()
             page.wait_for_selector('#nbaPins:not([hidden])')
             self.assertEqual(page.evaluate(check_js), [], 'nba_pins')
+
+            page.goto(url + '#team=nba:HBR&game=D4026053')
+            page.wait_for_selector('#linkedGame table')
+            self.assertEqual(page.evaluate(check_js), [], 'game_box')
+
+            page.goto(url + '#standings=college:all')
+            page.wait_for_selector('#standings tbody tr')
+            self.assertEqual(page.evaluate(check_js), [], 'standings')
+
+            # Hidden-in-demo Pathways tables (recruit rank table and transfers table) are still bundled.
+            page.goto(url + '#view=compare')
+            page.wait_for_selector('#lines tbody tr')
+            page.evaluate("""() => {
+                release.bundles.push('bundle-recruits.js');
+                data.recruiting = [['provider','year','band','n','drafted','nba','draft_pct','nba_pct','seasons','ppg'],
+                    [['Demo', 2020, '1–25', 1, 1, 1, 100, 100, 3, 12.5]]];
+                bundles.recruits = [['Demo', 2020, '1–25', 1, null, 'Sample Recruit', 'Alder State', 2021, 3, 100, 1250]];
+                options('provider', ['Demo']);
+                options('year', [2020]);
+                tab = 2;
+                $('recruitDetail').open = true;
+                recruitDetail();
+            }""")
+            page.wait_for_selector('#classRows table')
+            self.assertEqual(page.evaluate(check_js), [], 'recruit_detail')
+
+            page.evaluate("""() => {
+                data.moves = [['year'], [[2025]]];
+                bundles['moves-2025'] = [[1, 'Sample Mover', 'Alder State', 'Bayview', 30, 30, 10, 14, 4, 1.5, 0.8, 25, 30, 1]];
+                tab = 3;
+                transferList(true);
+                $('transferList').open = true;
+            }""")
+            page.wait_for_selector('#transferRows table')
+            self.assertEqual(page.evaluate(check_js), [], 'transfer_list')
             browser.close()
 
     def test_nba_chart_points_and_mean_lines_meet_non_text_contrast(self):
