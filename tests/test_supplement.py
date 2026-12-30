@@ -1,6 +1,7 @@
 """Supplement days come from the reviewed manifest, not constants in the importer."""
 from contextlib import closing
 from datetime import date, timedelta
+from functools import wraps
 import hashlib
 import json
 from pathlib import Path
@@ -20,6 +21,15 @@ FEEDS = {'cbb': 'mens-college-basketball', 'nba': 'nba'}
 
 # Kept after promotion: its two bulk feeds stop a day before its scoreboards.
 SNAPSHOT = current.RAW.with_name('2027-through-2026-12-21')
+
+
+def needs_media(test):
+    @wraps(test)
+    def wrapped(self, *args, **kwargs):
+        if not (dev.ROOT/'media/2027/index.json').is_file():
+            self.skipTest('Artwork is not in this repository')
+        return test(self, *args, **kwargs)
+    return wrapped
 
 
 @unittest.skipUnless((SNAPSHOT/'current.json').is_file(), 'No archived December 21 snapshot')
@@ -73,6 +83,7 @@ class SupplementDays(unittest.TestCase):
         self.board(league, later, [{**source, 'id': new_id, 'date': moved}])
         return later, [c['team']['abbreviation'] for c in detail['header']['competitions'][0]['competitors']]
 
+    @needs_media
     def test_second_day_builds_without_code_changes(self):
         def counts():
             with closing(sqlite3.connect(current.DB)) as db:
@@ -123,6 +134,7 @@ class SupplementDays(unittest.TestCase):
                 self.assertEqual(lab.sql('SELECT game_id,notes_headline FROM schedules WHERE game_id IN (1,999000002) ORDER BY 1').fetchall(), [(1, 'Kept'), (999000002, headline)])
                 lab.execute('UPDATE schedules SET notes_headline=NULL WHERE game_id=999000002')
 
+    @needs_media
     def test_postseason_boards_need_no_summary_and_do_not_extend_rounded_day(self):
         later, _ = self.add_day('nba', '999000001')
         event = json.loads((self.raw/'nba-20261222.json').read_bytes())['events'][0]
@@ -177,6 +189,7 @@ class SupplementDays(unittest.TestCase):
         self.pins[name][1] = hashlib.sha256((self.raw/name).read_bytes()).hexdigest()
         self.save()
 
+    @needs_media
     def test_totals_already_including_the_day_are_not_added_twice(self):
         """The NBA publishes season totals before game logs, so totals can lead by a day."""
         def totals():
@@ -211,6 +224,7 @@ class SupplementDays(unittest.TestCase):
             self.assertEqual(bulk_players, db.execute(f"SELECT sum(gp),sum(pts) FROM '{self.raw}/nba-stats-player_stats_base.parquet'").fetchone())
         self.assertEqual(cutoffs, dict(ratingsThrough='2026-12-21', contextThrough='2026-12-20', roundedDay='2026-12-21'))
 
+    @needs_media
     def test_postseason_cannot_move_cutoff_duplicate_players_or_displace_lineups(self):
         def snapshot():
             cutoffs = current.build()
@@ -250,12 +264,14 @@ class SupplementDays(unittest.TestCase):
         with duckdb.connect() as lab, self.assertRaisesRegex(ValueError, 'college phase'):
             current.college(lab)
 
+    @needs_media
     def test_lineups_keep_the_historical_group_limit(self):
         self.replace_parquet('lineups_advanced.parquet', "SELECT * FROM '{0}' UNION ALL SELECT * REPLACE (group_id||'x' AS group_id, 0.5 AS min) FROM '{0}'")
         current.build()
         with closing(sqlite3.connect(current.DB)) as db:
             self.assertEqual(db.execute('SELECT size,count(*),min(minutes)>=5 FROM nba_lineup WHERE season=2027 GROUP BY 1').fetchall(), [(n, 2000, 1) for n in (2, 3, 4, 5)])
 
+    @needs_media
     def test_build_upgrades_its_own_copy_of_an_older_archive(self):
         archive = current.DB.with_name('dev.sqlite')
         with closing(dev.readonly(dev.LOCAL)) as source, closing(sqlite3.connect(archive)) as db:

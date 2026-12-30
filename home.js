@@ -722,10 +722,11 @@ function createTeamHome(){
     const hash=table?standingsHash(table):'#team='+teamKey;
     $('teamShare').hidden=true;
     if(table)$('copyLink').before($('copyTeam'));else $('jumpChange').after($('copyTeam'));
-    $('copyTeam').onclick=()=>shareTeam(table?location.hash:hash,token);
-    $('copyTeam').textContent=table?'Copy standings link':'Copy team link';
     if(!restoring)$('teamWarning').textContent='';
     recordView(hash);
+    const game=!table&&location.hash.startsWith(hash+'&game=');
+    $('copyTeam').onclick=()=>shareTeam(table||game?location.hash:hash,token);
+    $('copyTeam').textContent=table?'Copy standings link':game?'Copy game link':'Copy team link';
     if(!table){
       remember(teamKey,chosen);
       // A reload or Back is not a new choice, so it must not save the default team or undo Clear saved data.

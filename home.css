@@ -113,6 +113,8 @@
 @media(max-width:560px){
  .teamPicker div button{padding-inline:12px}.teamPicker select{flex:1;width:0;min-width:0}#homeConf{flex:1 0 100%}#homeConf a{min-height:36px}
  .teamPicker>button{flex:1}.teamStrip>div{padding:0 8px}.teamStrip small,.teamLine small,.teamRank{font-size:12px}.teamStrip b{font-size:22px}.teamLine{gap:8px}
+ :is(#units,#tandems) .teamLine{flex-wrap:wrap;row-gap:4px}:is(#units,#tandems) .teamLine>div:first-child{flex:1 0 100%}
+ :is(#units,#tandems) .teamLine>div:last-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;max-width:none;text-align:left}:is(#units,#tandems) .teamLine button{min-height:28px;margin-block:1px;line-height:20px}
  #standingsView>.row:first-child{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}#standingsView>.row:first-child>*{grid-column:span 2}
  #standingsView>.row:first-child>:is(label:first-child,a){grid-column:1/-1}#standingsView>.row:first-child>button:not(#standingsCSV){grid-column:span 4}
  #standingsView .row :is(select,input){width:100%;max-width:none;padding-inline:8px}

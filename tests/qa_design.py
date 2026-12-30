@@ -303,11 +303,72 @@ class Design(DashboardCase):
             self.theme('light')
 
     def test_nba_lineup_names_flow_inline(self):
-        self.page.set_viewport_size(DESKTOP)
-        p = self.visit('nbateam')
-        p.wait_for_selector('#units .teamLine button')
-        display, lines = p.locator('#units .teamLine').first.locator('button').evaluate_all(
-            'bs => [getComputedStyle(bs[0]).display, new Set(bs.map(b => Math.round(b.getBoundingClientRect().top))).size]'
-        )
-        self.assertEqual(display, 'inline-flex')
-        self.assertLess(lines, 5)
+        for size in (DESKTOP, PHONE):
+            self.page.set_viewport_size(size)
+            p = self.visit('nbateam')
+            p.wait_for_selector('#units .teamLine button')
+            for sel, count in (('#units .teamLine', 5), ('#tandems .teamLine', 2)):
+                if not p.locator(sel + ' button').count():
+                    continue
+                with self.subTest(width=size['width'], sel=sel):
+                    info = p.locator(sel).first.locator('button').evaluate_all('''bs => {
+                        const rs = bs.map(b => b.getBoundingClientRect());
+                        const tops = rs.map(r => Math.round(r.top));
+                        let hGap = 999, vGap = 999;
+                        for (let i = 1; i < rs.length; i++) {
+                            if (tops[i] === tops[i - 1]) hGap = Math.min(hGap, rs[i].left - rs[i - 1].right);
+                            else vGap = Math.min(vGap, rs[i].top - rs[i - 1].bottom);
+                        }
+                        return {display: getComputedStyle(bs[0]).display, count: bs.length,
+                                lines: new Set(tops).size, minH: Math.min(...rs.map(r => r.height)), hGap, vGap};
+                    }''')
+                    self.assertEqual(info['display'], 'inline-flex')
+                    self.assertEqual(info['count'], count)
+                    self.assertLess(info['lines'], count)
+                    self.assertGreaterEqual(info['minH'], 24)
+                    self.assertGreaterEqual(info['hGap'], 4)
+                    self.assertGreaterEqual(info['vGap'], 0)
+
+    def test_nba_lab_pins_clear_on_mode_change(self):
+        p = self.visit('nba')
+        p.select_option('#nbaMode', 'players')
+        p.wait_for_selector('#nbaTable tbody button')
+        player_name = p.locator('#nbaTable tbody button').first.inner_text()
+        p.locator('#nbaTable tbody button').first.click()
+        p.wait_for_selector('#nbaCard[open]')
+        p.get_by_role('button', name='Compare season +').click()
+        self.assertTrue(p.is_visible('#nbaPins'))
+        self.assertIn(player_name, p.inner_text('#nbaPins'))
+        p.select_option('#nbaMode', 'teams')
+        p.wait_for_selector('#nbaTable tbody button')
+        self.assertFalse(p.is_visible('#nbaPins'))
+        p.locator('#nbaTable tbody button').first.click()
+        p.wait_for_selector('#nbaCard[open]')
+        p.get_by_role('button', name='Compare season +').click()
+        self.assertTrue(p.is_visible('#nbaPins'))
+        self.assertNotIn(player_name, p.inner_text('#nbaPins'))
+        p.select_option('#nbaMode', 'lineups')
+        p.wait_for_selector('#nbaTable tbody button')
+        self.assertFalse(p.is_visible('#nbaPins'))
+
+    def test_copy_game_link_preserves_game_id(self):
+        p = self.visit('game')
+        self.assertIn('&game=', p.url)
+        expected_hash = '#' + p.url.split('#', 1)[1]
+        self.assertEqual(p.inner_text('#copyTeam'), 'Copy game link')
+        p.click('#copyTeam')
+        self.assertTrue(p.input_value('#teamLink').endswith(expected_hash))
+
+    def test_lineup_dialog_title_is_plain_text_at_phone_width(self):
+        self.page.set_viewport_size(PHONE)
+        p = self.visit('nba')
+        p.select_option('#nbaMode', 'lineups')
+        p.wait_for_selector('#nbaTable tbody button')
+        expected = p.locator('#nbaTable tbody button').first.inner_text()
+        p.locator('#nbaTable tbody button').first.click()
+        p.wait_for_selector('#nbaCard[open]')
+        self.assertEqual(p.locator('#nbaCardTitle button').count(), 0)
+        self.assertEqual(p.locator('#nbaCardTitle a').count(), 0)
+        self.assertEqual(p.inner_text('#nbaCardTitle'), expected)
+        self.assertLess(p.locator('#nbaCardTitle').bounding_box()['height'], 200)
+        self.assertEqual(p.locator('#nbaCard > .row').last.locator('button').count(), 5)

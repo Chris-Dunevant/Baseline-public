@@ -57,7 +57,7 @@ COLLEGE_SCHOOLS = [
     for tid, name in members
 ]
 DEFAULT_COLLEGE_TEAM = '9001'
-DEFAULT_COMPARE_IDS = [50001, 50009]  # the lead guards of two clubs
+DEFAULT_COMPARE_IDS = [51001, 51009]  # the lead guards of two clubs
 
 FIRST_NAMES = [
     'Aiden', 'Bram', 'Caleb', 'Dante', 'Eli', 'Finn', 'Gavin', 'Hector',
@@ -960,7 +960,8 @@ def assemble_demo_html(data):
         ('` · hoopR ${r[SC.athlete_id]}`', '` · Invented player ${r[SC.athlete_id]}`'),
         ("add(box,'small',`Source: hoopR ${r[SC.athlete_id]} · positive-minute", "add(box,'small',`SAMPLE DATA: this player and every number here are invented. Positive-minute"),
         ('Membership filters apply to reported groups, not all stints. Available from 2007–08.', 'Membership filters apply to every group that shared the floor.'),
-        ('Game history includes dated scores back to 1949–50 where available. Earlier scores may lack player boxes. ', 'This sample covers one college season, so earlier-year game history, program history and transfers are empty. '),
+        (' Photos: ${players.filter(p=>p.season===y&&p.photo).length} of ${players.filter(p=>p.season===y).length} this season. Initials indicate unavailable images.', ''),
+        ('Game history includes dated scores back to 1949–50 where available. Earlier scores may lack player boxes. ', 'Team game history covers one season, so earlier-year game history, program history and transfers are empty; player histories go back further. '),
         ('In 2017–18 through 2025–26, after 10 games the expected win share missed the rest-of-season win percentage by 11.1 percentage points on average, versus 12.3 for the actual win percentage. The smaller differences after 20 and 40 games were inconclusive. This describes games played, not future wins or luck. College results did not consistently improve.',
          'This describes games played, not future wins or luck.'),
         ('// In 2022–26, net rating over five conference games correlated .64 with the rest of the schedule, against .42 over one.\n', ''),
@@ -1073,9 +1074,9 @@ def build(out_dir=OUT):
 
     names = set()  # no two players share a name
 
-    # 1. Invent rosters (NBA: 64 players, IDs 50001..50064; College: 64 players, IDs 60001..60064).
-    nba_rosters = build_roster_templates(rng, len(NBA_CLUBS), 50001, 700001, 'nba', NBA_CLUBS, names)
-    col_rosters = build_roster_templates(rng, len(COLLEGE_SCHOOLS), 60001, 800001, 'college', COLLEGE_SCHOOLS, names)
+    # 1. Invent rosters (NBA: 64 players, IDs 51001..51064; College: 64 players, IDs 61001..61064).
+    nba_rosters = build_roster_templates(rng, len(NBA_CLUBS), 51001, 710001, 'nba', NBA_CLUBS, names)
+    col_rosters = build_roster_templates(rng, len(COLLEGE_SCHOOLS), 61001, 810001, 'college', COLLEGE_SCHOOLS, names)
 
     # 2. Simulate games for two seasons (2025: 10 games/team; 2026: 14 games/team).
     nba_games_2025 = simulate_season(rng, 'nba', PRIOR_SEASON, NBA_CLUBS, nba_rosters, 10, date(2025, 1, 14), DEFAULT_NBA_TEAM)

@@ -393,6 +393,46 @@ class DemoBuildTests(unittest.TestCase):
         for view in hidden_views:
             self.assertNotIn(f"view==='{view}'", before_guard, view)
 
+    def test_invented_player_ids_do_not_reuse_old_ranges(self):
+        old_pids = set(range(50001, 50065)) | set(range(60001, 60065))
+        old_ext = set(range(700001, 700065)) | set(range(800001, 800065))
+
+        careers = load_js_assignment(self.site / 'bundle-careers.js')[1]
+        pids = {r[0] for r in careers}
+        self.assertTrue(pids)
+        self.assertEqual(pids & old_pids, set())
+        for cid in demo.DEFAULT_COMPARE_IDS:
+            self.assertIn(cid, pids)
+            self.assertNotIn(cid, old_pids)
+
+        p_fields = self.data['nba']['players'][0]
+        nba_ids = {dict(zip(p_fields, r))['nba_id'] for r in self.data['nba']['players'][1]}
+        self.assertEqual(nba_ids & old_ext, set())
+
+        sc = {k: i for i, k in enumerate(self.data['scoutColumns'])}
+        college_ids = set()
+        for tid, _ in self.data['home']['schools']:
+            prog = load_js_assignment(self.site / f'program-{tid}.js')
+            college_ids.update(r[sc['athlete_id']] for r in prog['roster'])
+        self.assertTrue(college_ids)
+        self.assertEqual(college_ids & old_ext, set())
+
+        # Team IDs and codes remain unchanged so saved teams continue to work.
+        self.assertEqual(sorted(tid for tid, _ in self.data['home']['schools']), list(range(9001, 9009)))
+        self.assertEqual({t[0] for t in self.data['home']['clubs']}, {'HBR', 'BCH', 'FRG', 'MRN', 'CYN', 'RVR', 'PKW', 'SLV'})
+
+    def test_college_footer_matches_data(self):
+        self.assertNotIn('one college season', self.index)
+        self.assertIn('Team game history covers one season', self.index)
+        self.assertIn('player histories go back further', self.index)
+        careers = load_js_assignment(self.site / 'bundle-careers.js')[1]
+        college_seasons = {r[2] for r in careers if r[3] == 'College'}
+        self.assertTrue(any(y < demo.CURRENT_SEASON for y in college_seasons))
+
+    def test_demo_hides_nba_photo_count(self):
+        self.assertNotIn('Photos:', self.index)
+        self.assertIn('Select a player for shot mix, game logs and comparison. + includes other teams.', self.index)
+
     def test_demo_college_label_and_print_and_lineup_styles(self):
         self.assertEqual(self.data['home']['collegeLabel'], 'Sample College')
         self.assertIn("data.home.collegeLabel||'NCAA Division I'", self.index)
@@ -460,6 +500,210 @@ class DemoBuildTests(unittest.TestCase):
             self.assertEqual(tops[0], 'inline-flex')
             self.assertLess(tops[1], 5)
             browser.close()
+
+    def test_demo_phone_lineups_flow_inline(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest('Playwright not installed')
+        url = (self.site / 'index.html').as_uri()
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            page = browser.new_page(viewport={'width': 390, 'height': 844})
+            page.set_default_timeout(8000)
+            page.goto(url + '#team=nba:HBR')
+            page.wait_for_selector('#units .teamLine button')
+            page.wait_for_selector('#tandems .teamLine button')
+            for theme in ('light', 'dark'):
+                page.evaluate('t => { document.documentElement.dataset.theme = t; }', theme)
+                self.assertEqual(page.evaluate('Math.max(0, document.documentElement.scrollWidth - innerWidth)'), 0, theme)
+                for sel, expected_count in (('#units .teamLine', 5), ('#tandems .teamLine', 2)):
+                    rows = page.locator(sel).evaluate_all('''rows => rows.map(row => {
+                        const bs = [...row.querySelectorAll('button')].map(b => {
+                            const r = b.getBoundingClientRect();
+                            return {top: Math.round(r.top), bottom: Math.round(r.bottom), left: r.left, right: r.right, h: r.height};
+                        });
+                        const lines = new Set(bs.map(b => b.top)).size;
+                        const minH = Math.min(...bs.map(b => b.h));
+                        let minHGap = Infinity, minVGap = Infinity;
+                        for (let i = 1; i < bs.length; i++) {
+                            if (bs[i].top === bs[i - 1].top) minHGap = Math.min(minHGap, bs[i].left - bs[i - 1].right);
+                            else minVGap = Math.min(minVGap, bs[i].top - bs[i - 1].bottom);
+                        }
+                        return {count: bs.length, lines, minH, minHGap, minVGap};
+                    })''')
+                    self.assertTrue(rows, (theme, sel))
+                    for info in rows:
+                        self.assertEqual(info['count'], expected_count, (theme, sel, info))
+                        self.assertLess(info['lines'], expected_count, (theme, sel, info))
+                        self.assertGreaterEqual(info['minH'], 24, (theme, sel, info))
+                        if info['minHGap'] is not None:
+                            self.assertGreaterEqual(info['minHGap'], 4, (theme, sel, info))
+                        if info['minVGap'] is not None:
+                            self.assertGreaterEqual(info['minVGap'], 0, (theme, sel, info))
+            browser.close()
+
+    def test_demo_nba_lab_pins_clear_on_mode_change(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest('Playwright not installed')
+        url = (self.site / 'index.html').as_uri()
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            page = browser.new_page(viewport={'width': 1280, 'height': 900})
+            page.set_default_timeout(8000)
+            page.goto(url)
+            page.wait_for_function("() => !document.body.classList.contains('booting')")
+            page.click('#nba')
+            page.wait_for_selector('#nbaTable tbody button')
+            player_name = page.locator('#nbaTable tbody button').first.inner_text()
+            page.locator('#nbaTable tbody button').first.click()
+            page.wait_for_selector('#nbaCard[open]')
+            page.get_by_role('button', name='Compare season +').click()
+            self.assertTrue(page.is_visible('#nbaPins'))
+            self.assertIn(player_name, page.inner_text('#nbaPins'))
+
+            # Switching to Teams clears player pins so players and teams cannot mix.
+            page.select_option('#nbaMode', 'teams')
+            page.wait_for_selector('#nbaTable tbody button')
+            self.assertFalse(page.is_visible('#nbaPins'))
+
+            team_name = page.locator('#nbaTable tbody button').first.inner_text()
+            page.locator('#nbaTable tbody button').first.click()
+            page.wait_for_selector('#nbaCard[open]')
+            page.get_by_role('button', name='Compare season +').click()
+            self.assertTrue(page.is_visible('#nbaPins'))
+            pins_text = page.inner_text('#nbaPins')
+            self.assertIn(team_name, pins_text)
+            self.assertNotIn(player_name, pins_text)
+
+            # Switching to Lineups clears team pins.
+            page.select_option('#nbaMode', 'lineups')
+            page.wait_for_selector('#nbaTable tbody button')
+            self.assertFalse(page.is_visible('#nbaPins'))
+
+            # Switching back to Players keeps pins clear.
+            page.select_option('#nbaMode', 'players')
+            page.wait_for_selector('#nbaTable tbody button')
+            self.assertFalse(page.is_visible('#nbaPins'))
+            browser.close()
+
+    def test_demo_copy_game_link_preserves_game_id(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest('Playwright not installed')
+        url = (self.site / 'index.html').as_uri()
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            page = browser.new_page(viewport={'width': 1280, 'height': 900})
+            page.set_default_timeout(8000)
+            for team_hash in ('#team=college:9001', '#team=nba:HBR'):
+                page.goto(url + team_hash)
+                page.wait_for_selector('#form a[href*="&game="]')
+                self.assertEqual(page.inner_text('#copyTeam'), 'Copy team link')
+                game_link = page.locator('#form a[href*="&game="]').first
+                expected_hash = game_link.get_attribute('href')
+                self.assertIn('&game=', expected_hash)
+                game_link.click()
+                page.wait_for_selector('#linkedGame table')
+                self.assertEqual(page.inner_text('#copyTeam'), 'Copy game link')
+                page.click('#copyTeam')
+                copied = page.input_value('#teamLink')
+                self.assertTrue(copied.endswith(expected_hash), (copied, expected_hash))
+                page.locator('#linkedGame > a[href^="#team="]').click()
+                page.wait_for_function("() => !document.querySelector('#linkedGame')")
+                self.assertEqual(page.inner_text('#copyTeam'), 'Copy team link')
+                page.click('#copyTeam')
+                self.assertTrue(page.input_value('#teamLink').endswith(team_hash))
+            browser.close()
+
+    def test_demo_lineup_dialog_title_plain_text_and_buttons_below(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest('Playwright not installed')
+        url = (self.site / 'index.html').as_uri()
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            page = browser.new_page(viewport={'width': 390, 'height': 844})
+            page.set_default_timeout(8000)
+            page.goto(url)
+            page.wait_for_function("() => !document.body.classList.contains('booting')")
+            page.click('#nba')
+            page.select_option('#nbaMode', 'lineups')
+            page.wait_for_selector('#nbaTable tbody button')
+            expected_name = page.locator('#nbaTable tbody button').first.inner_text()
+            page.locator('#nbaTable tbody button').first.click()
+            page.wait_for_selector('#nbaCard[open]')
+            self.assertEqual(page.locator('#nbaCardTitle button').count(), 0)
+            self.assertEqual(page.locator('#nbaCardTitle a').count(), 0)
+            self.assertEqual(page.inner_text('#nbaCardTitle'), expected_name)
+            title_h = page.locator('#nbaCardTitle').bounding_box()['height']
+            self.assertLess(title_h, 200)
+            player_buttons = page.locator('#nbaCard > .row').last.locator('button')
+            self.assertEqual(player_buttons.count(), 5)
+            self.assertTrue(page.eval_on_selector('#nbaCard', 'el => el.scrollWidth <= el.clientWidth'))
+            # Team dialog title still links to its team page.
+            page.keyboard.press('Escape')
+            page.select_option('#nbaMode', 'teams')
+            page.wait_for_selector('#nbaTable tbody button')
+            page.locator('#nbaTable tbody button').first.click()
+            page.wait_for_selector('#nbaCard[open]')
+            self.assertEqual(page.locator('#nbaCardTitle a[href^="#team=nba:"]').count(), 1)
+            browser.close()
+
+    def test_supplement_tests_skip_without_media_index(self):
+        from unittest.mock import patch
+        import current
+        import dev
+        try:
+            from tests import test_supplement
+        except ImportError:
+            import test_supplement
+
+        six = (
+            'test_second_day_builds_without_code_changes',
+            'test_postseason_boards_need_no_summary_and_do_not_extend_rounded_day',
+            'test_totals_already_including_the_day_are_not_added_twice',
+            'test_postseason_cannot_move_cutoff_duplicate_players_or_displace_lineups',
+            'test_lineups_keep_the_historical_group_limit',
+            'test_build_upgrades_its_own_copy_of_an_older_archive',
+        )
+
+        class EnteredBody(Exception):
+            pass
+
+        def entered(*args, **kwargs):
+            raise EnteredBody()
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with patch.object(dev, 'ROOT', root), \
+                 patch.object(current, 'build', entered), \
+                 patch.object(dev, 'readonly', entered), \
+                 patch.object(test_supplement.SupplementDays, 'add_day', entered), \
+                 patch.object(test_supplement.SupplementDays, 'replace_parquet', entered):
+                for name in six:
+                    with self.subTest(media=False, test=name):
+                        case = test_supplement.SupplementDays(name)
+                        with self.assertRaises(unittest.SkipTest):
+                            getattr(case, name)()
+
+            media_index = root / 'media/2027/index.json'
+            media_index.parent.mkdir(parents=True)
+            media_index.write_text('{}', encoding='utf8')
+            with patch.object(dev, 'ROOT', root), \
+                 patch.object(current, 'build', entered), \
+                 patch.object(dev, 'readonly', entered), \
+                 patch.object(test_supplement.SupplementDays, 'add_day', entered), \
+                 patch.object(test_supplement.SupplementDays, 'replace_parquet', entered):
+                for name in six:
+                    with self.subTest(media=True, test=name):
+                        case = test_supplement.SupplementDays(name)
+                        with self.assertRaises(EnteredBody):
+                            getattr(case, name)()
 
 
 if __name__ == '__main__':

@@ -74,11 +74,12 @@ function createNBALab(){
     const art=data.players?.[2], pair=art?.marks[key];
     if(pair)image(el,{name,team,season,photo:art.paths[pair[0]],logo:art.paths[pair[1]]},face);
   }
-  let started;
+  let started,pinMode=mode();
   const usualGames=()=>startingMinimum(20,players.filter(p=>p.season===year()).map(p=>p.games));
   function resetView(minGames=usualGames()){
     started=String(minGames);
     const type=mode(),isGroup=type==='lineups';
+    if(type!==pinMode){pinned=[];pinMode=type;compare()}
     $n('Min').value=type==='players'?minGames:0;$n('Minutes').value=isGroup?50:0;$n('Search').value='';
     $('minLab').hidden=type==='teams';for(const id of ['sizeLab','withLab','withoutLab'])$(id).hidden=!isGroup;
     choices('Set',Object.keys(menus[type]).map(k=>[k,k]));
@@ -365,8 +366,7 @@ function createNBALab(){
   function card(r,back,backLabel,destination){
     const el=$n('Card');el.replaceChildren();const head=add(el,'div');head.className='row';
     const h=add(head,'h2');h.id='nbaCardTitle';
-    if(r.ids&&r.season===data.home?.year)members(h,r.ids,r.season);
-    else evidenceLink(h,r.name,!r.nba_id&&clubHash(r.team,r.season));
+    evidenceLink(h,r.name,!r.nba_id&&!r.ids&&clubHash(r.team,r.season));
     image(h,r,!!r.nba_id);
     if(back)add(head,'button',backLabel).onclick=()=>{el.close();back()};
     add(head,'button','Close ×').onclick=()=>el.close();
