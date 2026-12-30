@@ -898,8 +898,8 @@ def assemble_demo_html(data):
     sample_css = (
         '#sampleNotice{background:var(--low);color:var(--text);border:1px solid var(--warn);'
         'border-left:4px solid var(--warn);border-radius:4px;padding:8px 12px;margin:0 0 12px;'
-        'font-size:13px;line-height:18px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}'
-        '#sampleNotice strong{color:var(--warn);text-transform:uppercase;letter-spacing:.04em;font-size:12px}'
+        'font-size:.8125rem;line-height:1.125rem;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}'
+        '#sampleNotice strong{color:var(--warn);text-transform:uppercase;letter-spacing:.04em;font-size:.75rem}'
     )
     html = replace_once(html, '</style>', sample_css + '</style>')
 
@@ -976,6 +976,20 @@ def assemble_demo_html(data):
         ("Brief appearances ESPN lists as 0 minutes count, so games played can be higher than on player profiles.", ''),
     ):
         html = replace_once(html, real, invented)
+
+    # Methods is hidden here, so its "Saved in this browser" section moves to the footer.
+    start = html.index('<h2 id="savedData">')
+    saved = html[start:html.index('</article>', start)]
+    html = html.replace(saved, '', 1)
+    saved = replace_once(saved, '<h2 id="savedData">Saved in this browser</h2>',
+                         '<details id="savedData"><summary>Saved in this browser</summary>') + '</details>'
+    html = replace_once(html, 'rel="noopener noreferrer">Send feedback</a>',
+                        'rel="noopener noreferrer">Send feedback</a>' + saved)
+    # Clearing reloads the page, so open the section again to show the result.
+    html = replace_once(html, "$('clearStatus').textContent='Saved data cleared.';",
+                        "$('savedData').open=true;$('clearStatus').textContent='Saved data cleared.';")
+    html = replace_once(html, '</style>',
+                        '#savedData{max-width:74ch}#savedData summary{line-height:2.75rem;cursor:pointer}</style>')
 
     # 5. Replace real NBA conference codes, real default team/player IDs, and real-team comments/notes.
     east_js = ' '.join(NBA_EAST_CODES)

@@ -3,7 +3,7 @@ let evidenceReturn;
 // These lists are drawn again on Back, so remember the link's place and page, not the link.
 function keepPlace(a){
   const box=a.closest('#lines,#summary,#pairResult,#transferRows,#standings');
-  if(box)try{history.replaceState({...history.state,list:[box.id,[...box.querySelectorAll('a')].indexOf(a),a.hash,page,$('archiveFind').value]},'')}catch{}
+  if(box)try{history.replaceState({...historyState(),list:[box.id,[...box.querySelectorAll('a')].indexOf(a),a.hash,page,$('archiveFind').value]},'')}catch{}
 }
 function evidenceLink(parent,text,hash){
   if(!hash){parent.append(text);return}
@@ -17,29 +17,29 @@ function evidenceLink(parent,text,hash){
     for(const dialog of dialogs)dialog.close();
     if(hash===origin)return;
     const token=performance.now();
-    try{history.replaceState({...history.state,evidence:token,list:undefined},'')}catch{return}
+    try{history.replaceState({...historyState(),evidence:token,list:undefined},'')}catch{return}
     evidenceReturn=()=>{
-      if(history.state?.evidence!==token)return;
+      if(historyState()?.evidence!==token)return;
       // Back at the entry the visitor left: reopen it if it is still there, and never wait for it again.
       evidenceReturn=null;
       if(location.hash!==origin||!a.isConnected)return;
-      for(let i=dialogs.length-1;i>=0;i--){dialogs[i].showModal();dialogs[i].scrollTop=positions[i]}
+      for(let i=dialogs.length-1;i>=0;i--){showDialog(dialogs[i]);dialogs[i].scrollTop=positions[i];if(i&&top.id==='filmBrief')dialogs[i].inert=true}
       a.focus({preventScroll:true});scrollTo(0,y);
     };
     evidenceReturn.token=token;evidenceReturn.link=a;
   };
   return a;
 }
-function returningToEvidence(){return evidenceReturn?.link.isConnected&&history.state?.evidence===evidenceReturn.token}
+function returningToEvidence(){return evidenceReturn?.link.isConnected&&historyState()?.evidence===evidenceReturn.token}
 // Set by Back until its list is drawn, which can wait for a file.
 let listReturn;
 const listPage=()=>listReturn?.[3];
-addEventListener('popstate',()=>{listReturn=history.state?.list;requestAnimationFrame(()=>evidenceReturn?.())});
+addEventListener('popstate',()=>{listReturn=historyState()?.list;requestAnimationFrame(()=>evidenceReturn?.())});
 function returnToList(...drawn){
   if(!drawn.includes(listReturn?.[0]))return;
   const [box,place,hash]=listReturn;listReturn=null;
   requestAnimationFrame(()=>{
-    const link=$(box).querySelectorAll('a')[place];
+    const link=$(box)?.querySelectorAll('a')[place];
     if(link?.hash!==hash||!link.offsetParent)return;
     link.focus({preventScroll:true});
     // The page returns to its place by itself. The list's own panel starts at the top.
@@ -131,7 +131,19 @@ function createTeamHome(){
     el.onchange=()=>{standing=null;chosen=true;save(el.id,el.value);render()};
   }
   choices(college,schools,'153');choices(nba,clubs.map(t=>[t.team,t.name]),'CHA');
-  let pro=read('league')==='nba',revision=0,standing=null;
+  let pro=read('league')==='nba',revision=0,standing=null,followedLink=null,popped=false,popSeq=0;
+  $('teamHome').addEventListener('click',e=>{
+    if(e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    const a=e.target.closest('a[href^="#"]');
+    if(!a||a.hash===location.hash)return;
+    followedLink=a.hash;
+    if(a.closest('#standings,#peerTable'))return;
+    const box=a.closest('#homeConf,#teamContent [id]');
+    if(!box||box.id==='form')return;
+    const links=[...box.querySelectorAll('a')];
+    try{window.history.replaceState({...historyState(),teamFocus:[box.id,links.indexOf(a),a.hash]},'')}catch{}
+  });
+  addEventListener('popstate',()=>{const seq=++popSeq;popped=true;setTimeout(()=>{if(popSeq===seq){popped=false;followedLink=null}},0)});
   for(const [id,flag] of [['homeSchool',false],['homePro',true]])$(id).onclick=()=>{pro=flag;save('league',pro?'nba':'college');render()};
   const remember=teamFinder(college,nba,read,save,({select,code})=>{
     pro=select===nba;save('league',pro?'nba':'college');
@@ -139,7 +151,7 @@ function createTeamHome(){
   });
   // An address nothing can open gives way to the one for the team shown.
   function showSelected(){
-    if(location.hash)try{window.history.replaceState(window.history.state,'','#team='+(pro?'nba:'+nba.value:'college:'+college.value))}catch{}
+    if(location.hash)try{window.history.replaceState(historyState(),'','#team='+(pro?'nba:'+nba.value:'college:'+college.value))}catch{}
   }
   function restoreTeam(hash){
     standing=null;
@@ -159,7 +171,7 @@ function createTeamHome(){
     if(![...select.options].some(o=>o.value===match[2]))return showSelected();
     $('teamWarning').textContent='';
     select.value=match[2];pro=select===nba;
-    if(!window.history.state?.shown)chosen=true;
+    if(!historyState()?.shown)chosen=true;
     if(chosen){save('league',match[1]);save(select.id,select.value)}
   }
   $('jumpChange').onclick=()=>$('whatChanged').focus();
@@ -254,7 +266,7 @@ function createTeamHome(){
     add(panel,'summary',`Compare teams · ${league==='nba'?'NBA':'College'} ranks & percentiles`);
     // Only Back returns to the entry marked below; choosing the team again does not reopen the panel.
     if(returnPeer?.code===code&&returnPeer.league===league){
-      if(window.history.state?.peer)panel.open=true;else returnPeer=null;
+      if(historyState()?.peer)panel.open=true;else returnPeer=null;
     }
     panel.ontoggle=()=>{
       if(!panel.open)return;
@@ -275,7 +287,7 @@ function createTeamHome(){
           if(t.id!==code)link.onclick=e=>{
             if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
             returnPeer={code,league,y:scrollY};
-            try{window.history.replaceState({...window.history.state,peer:true},'')}catch{}
+            try{window.history.replaceState({...historyState(),peer:true},'')}catch{}
           };
         }
         const body=table.createTBody();
@@ -320,12 +332,12 @@ function createTeamHome(){
     const rows=finals.slice(0,10);
     const key=pro?'nba:'+nba.value:'college:'+college.value;
     const base='#team='+key+'&game=';
-    const recent=window.history.state?.recent;
+    const recent=historyState()?.recent;
     let requested=location.hash.startsWith(base)?location.hash.slice(base.length):'';
     const alias=pro&&window.nbaSeasons[year]?.aliases?.[requested];
     if(typeof alias==='string'&&games.some(g=>g[6]===alias)){
       requested=alias;
-      window.history.replaceState(window.history.state,'',base+alias);
+      try{window.history.replaceState(historyState(),'',base+alias)}catch{}
     }
     const form=card('form','Recent form','Latest first');
     if(requested){
@@ -341,7 +353,11 @@ function createTeamHome(){
       }else add(box,'p','Game unavailable for this team and season.');
       const back=add(box,'a','Back to team');back.href='#team='+key;
       if(returnGame?.hash===location.hash)back.onclick=e=>{e.preventDefault();window.history.back()};
-      requestAnimationFrame(()=>{if(box.isConnected&&tab===-1)box.focus()});
+      if(!keepScroll)requestAnimationFrame(()=>{
+        if(!box.isConnected||tab!==-1||keepScroll)return;
+        if(document.activeElement===document.body||document.activeElement===heading)box.focus({preventScroll:true});
+        box.scrollIntoView({block:'start'});
+      });
     }
     let latestTitle,earlier;
     if(rows.length>=5){
@@ -429,12 +445,12 @@ function createTeamHome(){
           const rival=boxTeam(label,{...opponent,name:opp});
           if(rival)rival.onclick=e=>{
             if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
-            try{window.history.replaceState({...window.history.state,recent:{game:link.hash,y:scrollY}},'')}catch{}
+            try{window.history.replaceState({...historyState(),recent:{game:link.hash,y:scrollY}},'')}catch{}
           };
           if(rival&&recent?.game===link.hash){
             if(i>=5)target.open=true;
             requestAnimationFrame(()=>{if(rival.isConnected){rival.focus({preventScroll:true});scrollTo(0,recent.y)}});
-            try{window.history.replaceState({...window.history.state,recent:null},'')}catch{}
+            try{window.history.replaceState({...historyState(),recent:null},'')}catch{}
           }
         }
         link.onclick=e=>{
@@ -478,7 +494,7 @@ function createTeamHome(){
     const first=seasons.at(-1)[0];
     for(let y=release.completed;y>=first;y--)add(end,'option',seasonLabel(y)).value=y;
     Object.assign(span,{type:'number',min:1,max:release.completed-first+1,value:Math.min(10,release.completed-first+1)});
-    span.style.width='84px';
+    span.style.width='5.25rem';
     const link=add(controls,'button','Copy history link');link.id='recordLink';
     const csv=add(controls,'button','Season CSV');csv.id='recordCSV';
     link.onclick=()=>{shareTeam(`#team=college:${college.value}&through=${end.value}&span=${span.value}`,revision);$('teamShare').scrollIntoView({block:'nearest'})};
@@ -537,7 +553,7 @@ function createTeamHome(){
       const order=add(add(filters,'label','Sort wins'),'select');order.id='winOrder';
       for(const [key,label] of [['recent','Newest first'],['oldest','Oldest first'],['margin','Largest margin'],['close','Smallest margin']])add(order,'option',label).value=key;
       const input=(id,label,type)=>Object.assign(add(add(filters,'label',label),'input'),{id,type});
-      const min=input('winMargin','Min. margin','number');min.min=1;min.style.width='90px';
+      const min=input('winMargin','Min. margin','number');min.min=1;min.style.width='5.625rem';
       const from=input('winFrom','From','date'),to=input('winTo','Through date','date');
       const download=add(filters,'button','Wins CSV');download.id='winCSV';
       const results=add(body,'div');results.id='tournamentWins';
@@ -717,6 +733,9 @@ function createTeamHome(){
   }
   async function render(retry){
     const token=++revision;
+    const fromLink=!!followedLink&&followedLink===location.hash;followedLink=null;
+    const backNav=popped&&!fromLink;popped=false;
+    const backFocus=backNav?historyState()?.teamFocus:null;
     if(!restoring&&retry!==true)standing=null;
     const teamKey=pro?'nba:'+nba.value:'college:'+college.value,table=standing;
     const hash=table?standingsHash(table):'#team='+teamKey;
@@ -730,7 +749,7 @@ function createTeamHome(){
     if(!table){
       remember(teamKey,chosen);
       // A reload or Back is not a new choice, so it must not save the default team or undo Clear saved data.
-      try{window.history.replaceState({...window.history.state,shown:true},'')}catch{}
+      try{window.history.replaceState({...historyState(),shown:true},'')}catch{}
     }
     college.hidden=pro;nba.hidden=!pro;
     $('homeSchool').setAttribute('aria-pressed',!pro);$('homePro').setAttribute('aria-pressed',pro);
@@ -747,18 +766,39 @@ function createTeamHome(){
     $('customizeTeam').hidden=true;$('customizeTeam').open=false;
     const control=table&&root.contains(document.activeElement)?document.activeElement.id:'';
     const status=$('teamStatus');status.textContent='';
+    delete root.dataset.error;
     root.textContent=table?'Loading standings…':'Loading team data…';
+    const canFocus=document.activeElement===document.body||document.activeElement===heading;
+    let moved=false;
+    const onFocus=()=>{moved=true};
+    if(canFocus&&(fromLink||backNav))document.addEventListener('focusin',onFocus,true);
     let payload;
     try{payload=await (table?standingsData(table):pro?nbaLab.load(year):load(id))}
     catch{
       if(token===revision&&tab===-1){
         startupState.fail();
+        root.dataset.error='1';
         root.textContent='Team data could not be loaded. ';status.textContent=root.textContent;
-        add(root,'button','Retry').onclick=()=>render(true);
+        add(root,'button','Retry').onclick=()=>{render(true);saveSoon()};
       }
       return;
-    }
+    }finally{document.removeEventListener('focusin',onFocus,true)}
     if(token!==revision||tab!==-1)return;
+    const finishFocus=isStandings=>{
+      if(!canFocus||moved||(document.activeElement!==document.body&&document.activeElement!==heading))return;
+      if(fromLink){
+        if(!isStandings&&(game||$('programRecord')?.closest('[data-requested]')))return;
+        heading.tabIndex=-1;heading.focus({preventScroll:true});
+        return;
+      }
+      if(!backNav)return;
+      if(backFocus){
+        const [boxId,idx,href]=backFocus,box=$(boxId),links=box?[...box.querySelectorAll('a')]:[];
+        const target=(links[idx]?.hash===href?links[idx]:links.find(a=>a.hash===href))||(boxId==='linkedGame'?box:null);
+        if(target){target.focus({preventScroll:true});return}
+      }
+      if(!isStandings&&game)$('linkedGame')?.focus({preventScroll:true});
+    };
     root.replaceChildren();
     if(table){
       const field=table.season===year?leagueField(payload?.games):pastField(table,payload?.games);
@@ -766,10 +806,12 @@ function createTeamHome(){
       pageTitle(heading.textContent);
       if(table.slug!=='all')conferenceLogo(heading,table.season,heading.textContent.replace(/ (standings|player leaders)$/,''));
       if(control&&document.activeElement===document.body)$(control)?.focus({preventScroll:true});
+      finishFocus(true);
       startupState.ready();status.textContent=heading.textContent+' loaded';return;
     }
     if(pro)proPage(club,payload);else schoolPage(payload,id);
     teamLayout(root,pro?'nba':'college');
+    finishFocus(false);
     startupState.ready();status.textContent=heading.textContent+' loaded';
   }
   return {render,restoreTeam,load,copyText,siteLink};

@@ -91,7 +91,7 @@ function collegeLogo(el,season,team,src=collegeArt.get(`${season}:${team}`)){
 }
 function detail(r){$('who').textContent=r[SC.name];$('school').textContent='';const school=add($('school'),'span',r[SC.school]);$('school').append(` · ${seasonLabel(r[SC.season])} · `);conferenceLogo(add($('school'),'span',r[SC.conference]||'Unassigned'),r[SC.season],r[SC.conference]);$('school').append(` · hoopR ${r[SC.athlete_id]}`);collegeLogo(school,r[SC.season],r[SC.team_id]);$('detail').replaceChildren();
  scoutBoard.action(r);
- for(const [k,i] of Object.entries({'Points / game':5,'Minutes / game':6,'Rebounds / game':19,'Assists / game':20,'Last five PPG':17,[`Previous ${r[SC.gp]>5?Math.min(10,r[SC.gp]-5):'ten'} PPG`]:18,'Role change':14,'Rate change':15,'Score-checked games':16,'Total games':4,'Usage %':8,'Points / 100':11})){const a=add($('detail'),'div');add(a,'small',k);add(a,'b',fmt(r[i]))}$('modal').showModal()}
+ for(const [k,i] of Object.entries({'Points / game':5,'Minutes / game':6,'Rebounds / game':19,'Assists / game':20,'Last five PPG':17,[`Previous ${r[SC.gp]>5?Math.min(10,r[SC.gp]-5):'ten'} PPG`]:18,'Role change':14,'Rate change':15,'Score-checked games':16,'Total games':4,'Usage %':8,'Points / 100':11})){const a=add($('detail'),'div');add(a,'small',k);add(a,'b',fmt(r[i]))}showDialog($('modal'))}
 // The usual minimum once anyone has played that many games. Before then, half the most games played.
 function startingMinimum(usual,games){
  const most=Math.max(0,...games);
@@ -166,6 +166,7 @@ function renderArchive(){
  $('archiveInfo').textContent=note[mode.value];
  $('note').textContent='CSV files list the ending year. Sources: Sports Reference, J. Trono’s NCAA archive, March Machine Learning Mania, hoopR and Pathways. Missing information is not zero.';
  if(!collegeYears[year]){
+   delete $('lines').dataset.error;
    $('lines').textContent='Loading season…';$('count').textContent='';$('export').disabled=$('pages').hidden=true;
    if(!fetchingYears.has(year)){
      const script=add(document.head,'script');fetchingYears.set(year,script);
@@ -176,8 +177,9 @@ function renderArchive(){
           ||!item.teams.length||!item.games.length)delete collegeYears[year];
        if(tabs[tab]?.id!=='archive'||+$('archiveYear').value!==year)return;
        if(collegeYears[year])render();else {
+         $('lines').dataset.error='1';
          $('lines').textContent='Season file unavailable. ';
-         add($('lines'),'button','Retry').onclick=render;
+         add($('lines'),'button','Retry').onclick=()=>{render();saveSoon()};
        }};
      script.src=sidecarURL(`college-${year}.js`);
    }return;
@@ -203,7 +205,7 @@ function renderGaps(){
 const homePage=createTeamHome();
 const scoutBoard=createScoutBoard();
 $('home').hidden=!homePage;
-$('home').onclick=()=>{pageLinks.clear();tab=-1;render()};
+$('home').onclick=()=>{if(!restoring)saveScroll();pageLinks.clear();tab=-1;render()};
 let resizeChart, archiveTarget, viewRevision=0;
 const bundles=window.researchData=Object.create(null), pending=new Map();
 const hasCompressed=name=>location.protocol!=='file:'&&release.bundles.includes(name+'.bin');
@@ -353,9 +355,16 @@ function careerButton(parent,id,name){
   const button=add(parent,'button',name);
   button.setAttribute('aria-haspopup','dialog');button.onclick=()=>profile(id);
 }
+const collegeByName=new Map();
+for(const [tid,name] of data.home?.schools||[])collegeByName.set(name,collegeByName.has(name)?null:tid);
+function collegeId(year,team){
+  const tid=year===data.home?.year&&collegeByName.get(team);
+  return tid&&data.home.peers?.[tid]?tid:null;
+}
 function careerClub(parent,id,year,level,team){
   const record=level==='NBA'&&nbaLab.lookup?.(id,year);
-  evidenceLink(parent,fmt(team),record&&record.team===team&&nbaLab.clubHash(team,year));
+  const tid=level==='College'&&collegeId(year,team);
+  evidenceLink(parent,fmt(team),level==='NBA'?record&&record.team===team&&nbaLab.clubHash(team,year):tid&&`#team=college:${tid}`);
 }
 function playerMatrix(lists){
   const panel=$('playerMatrix'),picker=$('pairSeason'),result=$('pairResult');
@@ -447,10 +456,31 @@ function profile(id,direct=false){
     if(row[11])add(item,'small','Scoring and shooting totals differ.');
     if(year===active)add(item,'p',`Provisional · finals through ${level==='NBA'?release.nbaThrough:release.collegeThrough}`);
     if(level==='NBA'&&data.nba){seasonAction(item,id,year,false,true);seasonAction(item,id,year,true,true)}
+    if(level==='College'&&homePage){
+      const tid=collegeId(year,team),aids=tid?pageLinks.athleteIds(id,year):[];
+      if(aids.length){
+        const button=add(item,'button','Game log');
+        button.className='seasonAction';
+        button.setAttribute('aria-label',`Game log: ${names(id)[0]} · ${seasonLabel(year)}`);
+        button.onclick=async()=>{
+          button.disabled=true;
+          try{
+            const school=await homePage.load(tid);
+            if(!button.isConnected||!$('profile').open)return;
+            if(!refocus(button))return;
+            const matches=(school.roster||[]).filter(r=>aids.includes(r[SC.athlete_id]));
+            if(matches.length!==1){button.textContent='Game log unavailable';return}
+            detail(matches[0]);
+            const log=$('filmLog');if(log)log.open=true;
+          }catch{if(button.isConnected)button.textContent='Game log · Retry'}
+          finally{button.disabled=false}
+        };
+      }
+    }
   }
   add(dialog,'small','Source: Pathways season ledger. NBA regular-season totals and appearance logs may differ. School changes compare consecutive playing seasons, not portal entries. — means unavailable.');
   const opener=document.activeElement;
-  dialog.showModal();dialog.scrollTop=0;pageLinks.opened(id,direct,opener);
+  showDialog(dialog);dialog.scrollTop=0;pageLinks.opened(id,direct,opener);
 }
 function seasonAction(cell,id,year,advanced,fromProfile=false,gapName=null){
   const name=gapName??names(id)[0],title=advanced?'Advanced stats':'Open in NBA Lab';
@@ -523,7 +553,7 @@ function render(){
  if(section==='compare'&&bundles.careers)indexCareers();
  if(section==='compare'&&pageLinks.needsHistory())required.push('pro');
  const missing=required.filter(key=>!bundles[key]);
- status.hidden=true;
+ status.hidden=true;delete status.dataset.error;
  $('definitions').hidden=section!=='methods';
  $('methods').setAttribute('aria-current',section==='methods'?'page':section==='quality');
  dates.hidden=section!=='methods'&&section!=='quality';
@@ -536,8 +566,9 @@ function render(){
    status.hidden=false;status.textContent='Loading research data…';
    Promise.all(missing.map(fetchBundle)).then(()=>{if(revision===viewRevision)render()},err=>{
      if(revision!==viewRevision)return;
+     status.dataset.error='1';
      status.textContent=err.message==='careers'?'Player data didn’t load. Check your connection and retry. ':`Could not load bundle-${err.message}.js. Check dashboard files. `;
-     add(status,'button','Retry').onclick=render;
+     add(status,'button','Retry').onclick=()=>{render();saveSoon()};
    });
    return;
  }
@@ -605,19 +636,86 @@ function render(){
  if(tab===3){rows=[...data.moves[1]].reverse();cols=[3,4];$('heading').textContent='Scoring change';$('unit').textContent='PPG';summary('Latest origin season',rows.slice(-1).flatMap(r=>[['Movers',r[1],seasonLabel(r[0])+' season'],['Raw change',r[3],'Points per game'],['Matched change',r[4],r[2]+' matched movers']]))}
  if(tab===4){rows=[...(data.coverage||[])].reverse();cols=[4,5,6];$('heading').textContent='Coverage gaps';$('unit').textContent='TEAM SIDES';summary('Coverage',[[ 'Seasons',rows.length,'Observed feeds'],['Appearances',rows.reduce((a,r)=>a+r[3],0),'Positive minutes'],['Volume alerts',rows.filter(r=>r[8]).length,'Year-over-year change >15%']])}
  if(tab>2)labels=rows.map(r=>r[0]);cols.forEach((k,i)=>{legend(head[k],i);series.push({name:head[k],points:rows.slice(0,labels.length).map((r,j)=>[j,r[k],r[0]])})})}
- resizeChart=()=>{if(tab===1){ledgerViews.leaders(leaders);scoutBoard.plot()}else ledgerViews.trend(series,labels,tab!==0)};resizeChart();drawTable()}
+ resizeChart=resize=>{if(tab===1){ledgerViews.leaders(leaders);scoutBoard.plot(resize===true)}else ledgerViews.trend(series,labels,tab!==0)};resizeChart();drawTable()}
 const viewNames=tabs.map(b=>b.id||b.textContent.toLowerCase());
-let restoring=false;
+let restoring=false,scrollTimer,restoreY=null,startY=0,keepScroll=false;
+function historyState(){try{return history.state}catch{return null}}
+try{history.scrollRestoration='manual'}catch{}
 const pageLinks=createPageLinks();
+const scrollFailed=()=>!$('startupRetry').hidden||!!$('loadStatus').dataset.error||
+  (tab===-1?!!$('teamContent').dataset.error:tabs[tab]?.id==='nba'?!!$('nbaTable').dataset.error:tabs[tab]?.id==='archive'&&!!$('lines').dataset.error);
+const scrollLoading=()=>!scrollFailed()&&(document.body.classList.contains('booting')||!$('loadStatus').hidden||
+  (tab===-1?!$('teamContent').childElementCount:tabs[tab]?.id==='nba'?!$('nbaTable').childElementCount:tabs[tab]?.id==='archive'&&!$('lines').childElementCount));
+function saveScroll(){
+  clearTimeout(scrollTimer);
+  const y=Math.floor(scrollY);
+  if(restoreY!=null||scrollFailed()||historyState()?.y===y)return;
+  if(scrollLoading()){saveSoon();return}
+  try{history.replaceState({...historyState(),y},'')}catch{}
+}
+// A page can open part-way down without a scroll event, so its place is saved once it is drawn.
+function saveSoon(){clearTimeout(scrollTimer);scrollTimer=setTimeout(saveScroll,150)}
+const stopRestore=()=>{restoreY=null;scrollObserver.disconnect()};
+function applyScroll(){
+  if(restoreY==null||scrollLoading())return;
+  if(document.documentElement.scrollHeight-innerHeight<restoreY)return;
+  const y=restoreY;stopRestore();scrollTo(0,y);
+}
+const scrollObserver=new ResizeObserver(applyScroll);
+function armScroll(){
+  stopRestore();
+  const savedY=historyState()?.y;
+  keepScroll=Number.isFinite(savedY);
+  if(!keepScroll){if(!returningToEvidence())scrollTo(0,0);saveSoon();return}
+  if(returningToEvidence())return;
+  restoreY=savedY;startY=scrollY;
+  scrollObserver.observe(document.querySelector('main'));
+  requestAnimationFrame(applyScroll);
+}
+for(const t of ['wheel','touchstart','pointerdown','keydown'])addEventListener(t,stopRestore,{passive:true,capture:true});
+addEventListener('scroll',()=>{if(restoreY!=null){if(!scrollLoading()&&scrollY>0&&Math.abs(scrollY-startY)>2&&Math.abs(scrollY-restoreY)>2)stopRestore()}else saveSoon()},{passive:true});
+addEventListener('pagehide',saveScroll);
+document.addEventListener('click',e=>{if(e.target.closest('a[href]'))saveScroll()},true);
+// Keep keyboard focus clear of sticky table headers and sticky first columns.
+document.addEventListener('focusin',({target})=>{
+  if(!target.matches?.(':focus-visible'))return;
+  const box=target.closest('#lines,.scroller,.standingsScroll,.boxScroll,#scoutCompare,#filmLog .filmRows');
+  const cell=box&&target.closest('tbody td,tbody th,tfoot td,tfoot th');
+  if(!cell)return;
+  const table=cell.closest('table'),row=cell.parentElement,head=table?.tHead;
+  const headSticky=head?.rows[0]?.cells[0]&&getComputedStyle(head.rows[0].cells[0]).position==='sticky';
+  const stickyCol=[...row.cells].find(c=>getComputedStyle(c).position==='sticky');
+  const hr=headSticky&&box.scrollHeight>box.clientHeight?head.getBoundingClientRect():null;
+  const sr=stickyCol&&box.scrollWidth>box.clientWidth?stickyCol.getBoundingClientRect():null;
+  if(hr)box.style.setProperty('--sticky-top',Math.ceil(hr.height)+1+'px');
+  if(sr)box.style.setProperty('--sticky-left',Math.ceil(sr.width)+1+'px');
+  target.scrollIntoView({block:'nearest',inline:'nearest'});
+  const r=target.getBoundingClientRect();
+  if(hr){const top=head.getBoundingClientRect().bottom;if(r.top<top)box.scrollTop-=top-r.top}
+  if(sr&&!stickyCol.contains(target)){const left=stickyCol.getBoundingClientRect().right;if(r.left<left)box.scrollLeft-=left-r.left}
+});
 function recordView(hash){
   if(restoring||location.hash===hash)return;
+  saveScroll();stopRestore();keepScroll=false;
   const target=location.href.split('#')[0]+hash;
-  try{window.history.pushState(null,'',target)}catch{} // Some offline viewers disable history.
+  try{window.history.pushState(null,'',target);saveSoon()}catch{} // Some offline viewers disable history.
+}
+const dialogStack=[];
+function showDialog(dialog){
+  const i=dialogStack.indexOf(dialog);
+  if(i>=0)dialogStack.splice(i,1);
+  dialogStack.push(dialog);
+  dialog.showModal();
+}
+function closeDialogs(){
+  const open=[...dialogStack.splice(0).reverse(),...document.querySelectorAll('dialog[open]')];
+  for(const d of new Set(open)){d.inert=false;if(d.open)d.close()}
 }
 function restoreView(keepDialogs=false){
   restoring=true;
+  if(!keepDialogs)armScroll();
   try{
-    if(!keepDialogs)document.querySelector('dialog[open]')?.close();
+    if(!keepDialogs)closeDialogs();
     const view=pageLinks.restore();
     if(view>=0&&!tabs[view].hidden){
       const starting=document.body.classList.contains('booting');
@@ -630,11 +728,12 @@ function restoreView(keepDialogs=false){
   }finally{restoring=false}
 }
 addEventListener('popstate',()=>{
+  stopRestore();
   if(pageLinks.back())return;
   const left=tabs[tab];restoreView();
   if(left?.matches('a')&&left!==tabs[tab])left.focus({preventScroll:true});
   // A school's games replace the table its link was in. Back returns to the link instead.
-  if(left===$('archive')&&left===tabs[tab]&&!window.history.state?.list){$('title').tabIndex=-1;$('title').focus()}
+  if(left===$('archive')&&left===tabs[tab]&&!historyState()?.list){$('title').tabIndex=-1;$('title').focus()}
 });
 tabs.forEach((b,i)=>b.onclick=e=>{
   if(b.matches('a')){
@@ -695,27 +794,40 @@ $('feedback').onpointerenter=$('feedback').onfocus=$('feedback').onclick=e=>{
   const body=['','',`Page: ${location.origin==='https://chris-dunevant.github.io'?location.origin+location.pathname:''}${hash}`,`Data: ${through.join(', ')}`].join('\n');
   e.currentTarget.href=`https://github.com/Chris-Dunevant/Baseline-public/issues/new?title=${encodeURIComponent('Baseline feedback')}&body=${encodeURIComponent(body)}`;
 };
-window.onresize=()=>{if(tab===-1||!$('loadStatus').hidden)return;if(tabs[tab].id==='nba')nbaLab.resize();else resizeChart?.()};
+window.onresize=()=>{if(tab===-1||!$('loadStatus').hidden)return;if(tabs[tab].id==='nba')nbaLab.resize();else resizeChart?.(true)};
+const savedStorage=[
+  ['light or dark theme',['baseline.theme']],
+  ['team page layouts',['baseline.layout.v1.college','baseline.layout.v1.nba']],
+  ['your last league and teams',['pathways.league','pathways.homeCollege','pathways.homeNBA']],
+  ['recent and favorite teams',['pathways.recent','pathways.favorites']],
+  ['one player comparison',['pathways.comparison']],
+  ['your Scouting shortlist and saved search',['baseline.scout.v1']],
+  ['private film notes',[/^baseline\.film\.v1\.\d+:\d+:\d+$/]],
+];
+const savedLabels=savedStorage.filter(([,keys])=>!($('scout').hidden&&keys.includes('baseline.scout.v1'))).map(([label])=>label);
+$('savedItems').textContent=`${savedLabels.slice(0,-1).join(', ')}, and ${savedLabels.at(-1)}`;
+const ownsStorageKey=key=>savedStorage.some(([,keys])=>keys.some(k=>k instanceof RegExp?k.test(key):k===key));
 $('clearSaved').onclick=()=>{
   const status=$('clearStatus');
   if(!confirm('Clear everything Baseline saved in this browser? Private film notes cannot be recovered.')){
     status.textContent='Nothing was cleared.';return;
   }
   try{
-    for(const key of Object.keys(localStorage))if(/^(pathways|baseline)\./.test(key))localStorage.removeItem(key);
+    for(const key of Object.keys(localStorage))if(ownsStorageKey(key))localStorage.removeItem(key);
   }catch{status.textContent='Browser storage unavailable.';return}
   // Reload so nothing still in memory is saved again.
-  try{window.history.replaceState({...window.history.state,cleared:true},'')}catch{}
+  try{window.history.replaceState({...historyState(),cleared:true},'')}catch{}
   location.reload();
 };
 restoreView();
-if(window.history.state?.cleared){
-  const {cleared,...state}=window.history.state;
-  window.history.replaceState(state,'');
+const clearedState=historyState();
+if(clearedState?.cleared){
+  const {cleared,...state}=clearedState;
+  try{window.history.replaceState(state,'')}catch{}
   $('clearStatus').textContent='Saved data cleared.';$('clearStatus').focus();
 }
 if(homePage)siteSearch();
 if(!location.hash&&homePage){
   const key=$('homeNBA').hidden?'college:'+$('homeCollege').value:'nba:'+$('homeNBA').value;
-  try{window.history.replaceState(window.history.state,'',location.href.split('#')[0]+'#team='+key)}catch{}
+  try{window.history.replaceState(historyState(),'',location.href.split('#')[0]+'#team='+key)}catch{}
 }

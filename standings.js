@@ -185,12 +185,6 @@ function standingsView(root,{state,field,games,selected,player}){
     const th=add(head,'th');th.scope='col';th.dataset.key=c.key;if(!i)th.className='name';
     add(th,'button',c.title).onclick=()=>{reverse=c.key===key&&!reverse;key=c.key;state.sort=(reverse?'-':'')+key;state.page=1;draw()};
   }
-  // Keep focused controls clear of the fixed headings and name column.
-  new ResizeObserver(()=>{const name=head.cells[1];scroll.style.scrollPadding=`${name.offsetHeight}px 0 0 ${name.offsetWidth}px`}).observe(head.cells[1]);
-  // Browsers skip this when a sliver still shows. Keyboard only, so a click never moves the table.
-  scroll.addEventListener('focusin',({target})=>{
-    if(target.matches(':focus-visible')&&!target.closest('.name'))target.scrollIntoView({block:'nearest',inline:'nearest'});
-  });
   const pages=add(panel,'div');pages.className='row';pages.id='standingsPages';
   const size=50,first=add(pages,'button','First'),prev=add(pages,'button','Previous'),status=add(pages,'span'),next=add(pages,'button','Next'),last=add(pages,'button','Last');
   status.setAttribute('role','status');
@@ -233,7 +227,7 @@ function standingsView(root,{state,field,games,selected,player}){
     pages.hidden=shown.length<=size&&!state.find;
     status.textContent=shown.length?`${start+1}–${Math.min(start+size,shown.length)} of ${shown.length}`:'No matches';
     first.disabled=prev.disabled=state.page===1;next.disabled=last.disabled=state.page===count;csv.disabled=!shown.length;
-    const hash=standingsHash(state),kept=window.history.state;
+    const hash=standingsHash(state),kept=historyState();
     try{window.history.replaceState(location.hash===hash?kept:{...kept,list:undefined},'',location.href.split('#')[0]+hash)}catch{}
     returnToList('standings');
     if(toOwn)requestAnimationFrame(()=>body.querySelector('[aria-current]')?.scrollIntoView({block:'center'}));

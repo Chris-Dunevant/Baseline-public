@@ -22,7 +22,7 @@ function createPageLinks(){
   }
   for(const r of nbaLab.players||[])index(r.player_id,r.nba_id);
   // ESPN IDs start with e. A number two careers share also carries a season, as in e4433137-2026.
-  const espn=new Map(),shared=new Set();
+  const espn=new Map(),espnIds=new Map(),shared=new Set();
   function careers(list=''){
     const order=[...people.keys()];let last=0;
     list.split(',').forEach((entry,i)=>{
@@ -30,10 +30,12 @@ function createPageLinks(){
         const [step,season]=part.split(':'),id='e'+(last+=+step),key=season?id+'-'+season:id;
         external.set(key,order[i]);
         if(!espn.has(order[i]))espn.set(order[i],key);
+        const idsFor=espnIds.get(order[i])||[];idsFor.push([last,season?+season:null]);espnIds.set(order[i],idsFor);
         if(season)shared.add(id);
       }
     });
   }
+  const athleteIds=(pid,year)=>(espnIds.get(pid)||[]).filter(([,s])=>!s||s===year).map(([n])=>n);
   const address=id=>local.get(id)??espn.get(id);
   const reachedNBA=id=>people.get(id)?.some(r=>r[3]==='NBA');
   function person(key){
@@ -55,7 +57,7 @@ function createPageLinks(){
   function restore(){
     clear();
     // A profile's address names only the player. Draw the page it was opened from; resume() puts the profile back on top.
-    const under=history.state;
+    const under=historyState();
     if(under?.career&&under.built===release.built&&under.source&&!returningToEvidence())replace(under,under.source);
     const params=new URLSearchParams(location.hash.slice(1));
     const view=location.hash.startsWith('#view=')?params.get('view'):null;
@@ -104,7 +106,7 @@ function createPageLinks(){
     if(missing||invalid||location.hash!==hash||params.get('view')==='compare')status.textContent=missing?'No verified link for this selection.':invalid?problem||'Some settings in this link are unavailable.':'';
     pending=null;invalid=false;problem='';
     // A place in a list holds only for the list it was in.
-    if(!dialog.open&&location.hash!==hash)replace({...history.state,list:undefined},hash);
+    if(!dialog.open&&location.hash!==hash)replace({...historyState(),list:undefined},hash);
   }
   function indexHistory(){
     if(!indexed&&bundles.pro){
@@ -116,14 +118,14 @@ function createPageLinks(){
   let current,forward,closing=false;
   function dismiss(){
     if(closing)return;
-    if(history.state?.career){closing=true;history.back();return}
+    if(historyState()?.career){closing=true;history.back();return}
     dialog.close();
-    if(location.hash.includes('&profile='))replace(history.state,location.hash.replace(/&profile=[^&]*/,''));
+    if(location.hash.includes('&profile='))replace(historyState(),location.hash.replace(/&profile=[^&]*/,''));
   }
   dialog.oncancel=e=>{e.preventDefault();dismiss()};
   function back(){
     closing=false;
-    const prior=current,state=history.state;
+    const prior=current,state=historyState();
     current=undefined;
     if(dialog.open&&prior?.source===location.hash){
       dialog.close();
@@ -157,9 +159,9 @@ function createPageLinks(){
   }
   // Reload an unaddressed profile independently: Teams and Methods don't use the tab loader.
   async function resume(){
-    const state=history.state;
+    const state=historyState();
     if(!state?.career||state.built!==release.built||state.source!==location.hash)return;
-    const here=()=>history.state?.career===state.career&&location.hash===state.source&&!dialog.open&&!returningToEvidence();
+    const here=()=>historyState()?.career===state.career&&location.hash===state.source&&!dialog.open&&!returningToEvidence();
     if(!here())return;
     try{if(!bundles.careers)await fetchBundle('careers')}
     catch{
@@ -177,14 +179,14 @@ function createPageLinks(){
     const title=$('profileTitle');
     // A career is a history step even without a public address. Local IDs stay in this build's state.
     if(!direct){
-      const source=history.state?.source??location.hash,box=trigger.closest('[id]');
+      const cur=historyState(),source=cur?.source??location.hash,box=trigger.closest('[id]');
       const scroller=trigger.closest('.scroller');
       const focus=box&&[box.id,box===trigger?-1:[...box.querySelectorAll('button')].indexOf(trigger),
         trigger.textContent,scrollY,scroller?.scrollLeft,scroller?.scrollTop];
-      const state={career:id,source,built:release.built,focus,players:history.state?.players};
-      try{history[history.state?.career?'replaceState':'pushState'](state,'',source)}catch{}
+      const state={career:id,source,built:release.built,focus,players:cur?.players};
+      try{history[cur?.career?'replaceState':'pushState'](state,'',source)}catch{}
       current={...state,live:true};
-    }else current=history.state;
+    }else current=historyState();
     if(!local.has(id)&&reachedNBA(id)){
       try{await fetchBundle('pro');indexHistory()}
       catch{
@@ -198,7 +200,7 @@ function createPageLinks(){
     const field=add(box,'input');field.readOnly=true;field.className='linkField';field.setAttribute('aria-label','Profile link');
     add(box,'span').setAttribute('role','status');
     const button=add(title.parentNode,'button','Copy link');box.before(button);button.onclick=()=>copy(box);
-    if(history.state?.career===id)replace(history.state,'#view=compare&profile='+address(id));
+    if(historyState()?.career===id)replace(historyState(),'#view=compare&profile='+address(id));
   }
   const filters={level:'',metric:'ppg',games:0,columns:'all'};
   // The usual pair is what a plain address opens, so it needs no IDs.
@@ -211,7 +213,7 @@ function createPageLinks(){
       const list=v.split(',');
       return v==='none'||(list.length<=3&&list.every(found)&&new Set(list.map(person)).size===list.length);
     });
-    const kept=history.state?.players;
+    const kept=historyState()?.players;
     ids=keys?keys==='none'?[]:keys.split(',').map(person):
       kept?.every(([id,name])=>people.get(id)?.[0][1]===name)?kept.map(([id])=>id):defaults.slice();
     fields(null,filters);
@@ -225,7 +227,7 @@ function createPageLinks(){
     if(player)params.set('profile',player);
     // No address can name these players, so Back and reload find them in this browser's history.
     const kept=missing?ids.map(id=>[id,people.get(id)[0][1]]):undefined;
-    if(String(kept)!==String(history.state?.players))replace({...history.state,players:kept});
+    if(String(kept)!==String(historyState()?.players))replace({...historyState(),players:kept});
     update(params,missing);
     if(player&&!returningToEvidence())profile(person(player),true);
   }
@@ -321,5 +323,5 @@ function createPageLinks(){
   // Whenever the shared table is drawn, the address says how to draw it again.
   const written={compare,scout,recruiting,archive,quality:coverage,transfers:()=>$('transferList').address()};
   const table=()=>written[tabs[tab].id]?.();
-  return {careers,renumbered,buttons,restore,clear,needsHistory,players,opened,back,dismiss,resume,recruiting,transfers,nbaStart,nbaFilters,nbaMembers,nbaSort,scoutFilters,table};
+  return {careers,athleteIds,renumbered,buttons,restore,clear,needsHistory,players,opened,back,dismiss,resume,recruiting,transfers,nbaStart,nbaFilters,nbaMembers,nbaSort,scoutFilters,table};
 }

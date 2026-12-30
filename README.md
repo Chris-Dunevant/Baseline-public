@@ -66,6 +66,7 @@ You need Python 3.11 or newer.
 python3 -m venv .venv
 . .venv/bin/activate
 pip install -r requirements.txt
+playwright install chromium
 python -m unittest discover -s tests
 ```
 

@@ -127,21 +127,27 @@ function createNBALab(){
     document.querySelector('h1').textContent={players:'NBA players',teams:'NBA teams',lineups:'NBA lineups'}[mode()];
     $('kicker').textContent=`NBA Lab  /  ${$n('Year').selectedOptions[0].text}  /  Regular season${year()===active?' · In progress':''}`;
   }
+  let drawable=true; // False while a season loads or after it failed: `list` still holds the table before.
   async function render(){
     const rev=++revision,type=mode(),y=year(),team=val('Team'),q=fold(val('Search').trim());
-    heading();
+    heading();delete $n('Table').dataset.error;
     const matchesTeam=r=>!team||team===r.team||team===nbaConference(r.team,y);
     let src=type==='players'?players:teams;
     if(type==='lineups'){
       $('export').disabled=$('copyLink').hidden=true;$n('Table').replaceChildren();$n('Page').textContent='Loading…';
       const size=val('Size');
       if(lineupSlice?.year!==y || lineupSlice.size!==size){
+        drawable=false;list=listed=pool=[];$n('Pages').hidden=true;$n('Chart').replaceChildren();$n('Ranks').replaceChildren();for(const id of ['PlotTitle','Hover','Count'])$n(id).textContent='';
         try{
           const seasonData=await load(y);
           if(rev!==revision)return;
           lineupSlice={year:y,size,rows:groups(seasonData,y)};
         }catch{
-          if(rev===revision)$n('Table').textContent='Could not load this season. Keep the season files beside the dashboard.';
+          if(rev===revision){
+            $n('Page').textContent='';
+            $n('Table').dataset.error='1';$n('Table').textContent='Could not load this season. Keep the season files beside the dashboard. ';
+            add($n('Table'),'button','Retry').onclick=()=>{render();saveSoon()};
+          }
           return;
         }
       }
@@ -154,6 +160,7 @@ function createNBALab(){
       }
       if(tabs[tab]===$('nba'))pageLinks.nbaMembers();
     }
+    drawable=true;
     const minGames=Math.max(0,+val('Min')),minMinutes=Math.max(0,+val('Minutes'));
     // Clubs yet to play have no figures to rank.
     pool=src.filter(r=>r.season===y&&(type!=='teams'||r.games>0)&&r.games>=minGames&&(r.minutes??0)>=minMinutes);
@@ -227,13 +234,17 @@ function createNBALab(){
     add(root,'small','Select a name for detail. Sort a metric to change the ranking.');
   }
   function ranksLimit(){return mode()==='lineups'?3:5}
-  function plot(){
+  function plot(resize=false){
+    if(!drawable)return;
     const root=$n('Chart'),x=val('X'),y=val('Y'),points=list.filter(r=>Number.isFinite(get(r,x))&&Number.isFinite(get(r,y)));
-    root.replaceChildren();$n('PlotTitle').textContent=`${label[y]} vs ${label[x]}`;$n('Hover').textContent=`${points.length} ${points.length===1?'point':'points'} · hover or select`;
-    if(!points.length){add(root,'p','No paired values. Try different axes or a later season.').className='loading';return}
+    const old=resize===true&&root.querySelector('svg');
+    if(!old){
+      root.replaceChildren();$n('PlotTitle').textContent=`${label[y]} vs ${label[x]}`;$n('Hover').textContent=`${points.length} ${points.length===1?'point':'points'} · hover or select`;
+    }
+    if(!points.length){if(!old)add(root,'p','No paired values. Try different axes or a later season.').className='loading';return}
     const w=Math.max(300,root.clientWidth),h=w<450?240:273;
-    function svg(parent,tag,attrs,text){const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(text!=null)el.textContent=text;parent.append(el);return el}
-    const s=svg(root,'svg',{viewBox:`0 0 ${w} ${h}`,role:'img','aria-label':$n('PlotTitle').textContent});
+    function svg(parent,tag,attrs,text){const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(text!=null)el.textContent=text;parent?.append(el);return el}
+    const s=svg(old?null:root,'svg',{viewBox:`0 0 ${w} ${h}`,role:'img','aria-label':$n('PlotTitle').textContent});
     const txt=(x,y,msg,anchor='middle')=>svg(s,'text',{x,y,'text-anchor':anchor,'font-size':11,fill:'#456170'},msg);
     function scale(k,horizontal){
       const vals=points.map(r=>get(r,k)),a=Math.min(...vals),b=Math.max(...vals),pad=Math.max(.5,(b-a)*.06),lo=a-pad,hi=b+pad;
@@ -246,11 +257,25 @@ function createNBALab(){
       return pos;
     }
     const sx=scale(x,true),sy=scale(y,false);txt(w/2,h-5,label[x]);txt(12,11,label[y],'start');
-    for(const r of points){const cx=sx(get(r,x)),cy=sy(get(r,y)),msg=`${r.name} · ${label[x]} ${fmt(get(r,x))} · ${label[y]} ${fmt(get(r,y))}`;
+    const values=r=>` · ${label[x]} ${fmt(get(r,x))} · ${label[y]} ${fmt(get(r,y))}`;
+    for(const r of points){const cx=sx(get(r,x)),cy=sy(get(r,y)),msg=r.name+values(r);
       const mark=svg(s,'circle',{cx,cy,r:points.length<60?5:3.8,fill:'#007d6c','fill-opacity':.65,stroke:'white','stroke-width':.6});
       svg(mark,'title',{},msg);mark.onmouseenter=()=>$n('Hover').textContent=msg;mark.onclick=()=>card(r);
       if(points.length<=8)txt(cx,cy-9,r.nba_id?r.name.split(' ').at(-1):r.team).setAttribute('pointer-events','none');
     }
+    if(old){old.replaceWith(s);return}
+    const text=add(root,'details');add(text,'summary','Chart points as text');
+    text.ontoggle=()=>{
+      if(!text.open)return;
+      text.ontoggle=null;
+      const items=add(text,'ul');
+      for(const r of points){
+        const item=add(items,'li'),btn=add(item,'button',r.name),msg=r.name+values(r);
+        btn.onfocus=()=>$n('Hover').textContent=msg;
+        btn.onclick=()=>card(r);
+        item.append(values(r));
+      }
+    };
   }
   function grid(root,headers,rows){
     const wrap=add(root,'div');wrap.className='scroller';const t=add(wrap,'table'),tr=add(add(t,'thead'),'tr'),body=add(t,'tbody');
@@ -321,7 +346,7 @@ function createNBALab(){
       add(actions,'button',name).onclick=()=>{el.close();open(key)};
     }
     add(el,'button','Open in NBA Lab').onclick=()=>{el.close();open()};
-    el.showModal();el.scrollTop=0;
+    showDialog(el);el.scrollTop=0;
   }
   function careerButton(parent,p){
     const button=add(parent,'button',p.name);button.onclick=()=>labProfile(p.player_id,button);
@@ -401,28 +426,43 @@ function createNBALab(){
       const detail=add(el,'div');detail.id='nbaGames';const zones=add(el,'div');
       zones.id='shotMix';zones.tabIndex=-1;
       const visible=()=>el.open&&detail.isConnected;
-      go.onclick=async()=>{
-        detail.textContent='Loading…';
+      let zonesDone=false,gamesFailed=false;
+      const drawZones=(d,focus)=>{if(zonesDone)return;zonesDone=true;zones.replaceChildren();shotMix(zones,d,r);if(focus)zones.focus()};
+      const loadGames=async()=>{
+        gamesFailed=false;detail.textContent='Loading…';
         try{
           const d=await load(r.season);
           if(!visible())return;
-          gameLog(detail,d,r);
+          gameLog(detail,d,r);drawZones(d);
           const controls=detail.querySelectorAll('select');
           controls[destination==='mates'?2:0]?.focus();
           detail.scrollIntoView({block:'start'});
-        }catch{detail.textContent='Game logs unavailable. Check the season file.'}
+        }catch{
+          if(!visible())return;
+          gamesFailed=true;detail.textContent='Game logs unavailable. Check the season file. ';
+          add(detail,'button','Retry').onclick=loadGames;
+        }
       };
-      if(destination==='games'||destination==='mates')go.click();
-      load(r.season).then(d=>{
-        if(!visible())return;
-        shotMix(zones,d,r);
-        if(destination==='shots')zones.focus();
-      }).catch(()=>zones.textContent='Zone data unavailable.');
+      const loadZones=async()=>{
+        try{
+          const d=await load(r.season);
+          if(!visible())return;
+          drawZones(d,destination==='shots'||zones.contains(document.activeElement));
+          if(gamesFailed){gamesFailed=false;gameLog(detail,d,r)}
+        }catch{
+          if(!visible())return;
+          zones.textContent='Zone data unavailable. ';
+          add(zones,'button','Retry').onclick=loadZones;
+        }
+      };
+      go.onclick=loadGames;
+      if(destination==='games'||destination==='mates')loadGames();
+      loadZones();
     }else{
       add(el,'p','Group statistics cover shared minutes. They are not estimates of individual impact.');
       for(const id of r.ids){const p=byId.get(`${r.season}:${id}`);if(p){const a=add(buttons,'button',p.name);image(a,p,true);a.onclick=()=>{el.close();$n('Mode').value='players';resetView();$n('Min').value=0;$n('Search').value=p.name;render()}}}
     }
-    el.showModal();el.scrollTop=0;
+    showDialog(el);el.scrollTop=0;
   }
   function shotMix(root,d,r){
     add(root,'h3','Shot mix');const counts=new Map();let total=0;
@@ -530,5 +570,5 @@ function createNBALab(){
   }
   const lookup=(id,y)=>byLocal.get(`${y}:${id}`);
   const lookupNBA=(id,y)=>byId.get(`${y}:${id}`);
-  return {usualGames,addHistory,lookup,lookupNBA,clubHash,members,seasonDetail,decorate,csv,load,players,teams,resize:plot,render:enter};
+  return {usualGames,addHistory,lookup,lookupNBA,clubHash,members,seasonDetail,decorate,csv,load,players,teams,resize:()=>plot(true),render:enter};
 }

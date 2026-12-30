@@ -1,13 +1,14 @@
 /* NBA Lab */
-#nbaMin,#nbaMinutes{width:86px}.labSearch{flex:1;min-width:min(210px,100%)}#nbaLab label{max-width:100%}#nbaLab select{max-width:min(230px,85vw)}
+#nbaMin,#nbaMinutes{width:5.375rem}.labSearch{flex:1;min-width:min(210px,100%)}#nbaLab label{max-width:100%}#nbaLab select{max-width:min(230px,85vw)}
 #nbaChart{padding-bottom:12px;min-height:190px}#nbaChart svg{width:100%;display:block}#nbaChart circle{cursor:pointer;fill:var(--series1)}#nbaChart circle:hover{stroke:var(--text);fill:var(--series2);fill-opacity:1;r:7px}
-.scroller{overflow:auto;max-height:65vh}.scroller td:first-child{max-width:340px;white-space:normal}
-.portrait,.club{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-right:8px;width:32px;height:32px;object-fit:contain}
-.portrait{border-radius:50%;background:#dfeceb;color:#24585b;font:bold 11px var(--font);object-fit:cover;object-position:center top}.club{width:26px;height:26px}
-#nbaRanks.panel{gap:0}#nbaRanks button{display:flex;align-items:center;width:100%;gap:8px;text-align:left;border:0;border-bottom:1px solid var(--edge);border-radius:0;padding:2px 0}#nbaRanks b{margin-left:auto;font-size:16px}#nbaRanks small{margin-top:8px}
-#nbaCard{width:min(880px,96%);max-height:90vh}#nbaCard h2{font-size:24px;line-height:30px}#nbaCard h2 :is(.portrait,.club){width:54px;height:54px;font-size:18px}
+#nbaChart ul{max-height:40vh;overflow:auto;padding:4px;list-style:none}#nbaChart li{padding:2px 0;overflow-wrap:anywhere}#nbaChart li button{border:0;padding:0;text-align:left;text-decoration:underline 1px var(--fifth);text-underline-offset:3px}#nbaChart li button:hover{background:none;text-decoration-color:currentColor}
+.scroller{overflow:auto;max-height:65vh}.scroller td:first-child{max-width:340px;white-space:normal;overflow-wrap:break-word}
+.portrait,.club{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-right:8px;width:2rem;height:2rem;object-fit:contain}
+.portrait{border-radius:50%;background:#dfeceb;color:#24585b;font:bold .6875rem/1 var(--font);object-fit:cover;object-position:center top;flex-shrink:0;white-space:nowrap}.club{width:26px;height:26px}
+#nbaRanks.panel{gap:0}#nbaRanks button{display:flex;align-items:center;width:100%;gap:8px;text-align:left;border:0;border-bottom:1px solid var(--edge);border-radius:0;padding:2px 0}#nbaRanks b{margin-left:auto;font-size:1rem}#nbaRanks small{margin-top:8px}
+#nbaCard{width:min(880px,96%);max-height:90vh}#nbaCard h2{font-size:1.5rem;line-height:1.875rem}#nbaCard h2 .club{width:54px;height:54px}#nbaCard h2 .portrait{width:3.375rem;height:3.375rem;font-size:1.125rem}
 #nbaCard p,#nbaLab p,#nbaLab details{margin:12px 0}#nbaCard h3{margin:16px 0 8px}#nbaCard select{max-width:200px}
-.labStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(113px,1fr));gap:8px 16px;margin:12px 0}.labStats div{padding:8px 0;border-top:1px solid var(--edge)}.labStats :is(b,small){display:block}.labStats b{font-size:24px;line-height:30px}.labStats i{display:block;height:4px;background:var(--series1);margin-top:4px}
+.labStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.0625rem),1fr));gap:8px 16px;margin:12px 0}.labStats div{padding:8px 0;border-top:1px solid var(--edge)}.labStats :is(b,small){display:block}.labStats b{font-size:1.5rem;line-height:1.875rem}.labStats i{display:block;height:4px;background:var(--series1);margin-top:4px}
 #nbaPins{margin:16px 0;padding:8px 0}#nbaPins button{margin:4px 4px 4px 0}#nbaGames{margin-top:12px}#nbaGames .scroller{max-height:35vh}
 #nbaLab .loading{padding:24px 0}
 #linkedGame :is(td,th):nth-child(2),:is(#nbaTable,#scoutCompare) :is(td,th):nth-child(2){text-align:left}#nbaTable td:nth-child(2){font-weight:600}#nbaLab th[aria-sort$=scending]{background:var(--high)}

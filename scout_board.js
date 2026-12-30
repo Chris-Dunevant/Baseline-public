@@ -9,23 +9,27 @@ function createScoutBoard(){
   }
   $('scoutX').value='usage_pct';$('scoutY').value='ts_pct';
   $('plotBuilder').ontoggle=plot;
-  function plot(){
+  function plot(resize=false){
     if(tab!==1||!$('plotBuilder').open)return;
     const x=$('scoutX').value,y=$('scoutY').value,root=$('scatter');
     const points=rows.filter(r=>Number.isFinite(r[SC[x]])&&Number.isFinite(r[SC[y]]));
-    root.replaceChildren();$('plotCSV').disabled=!points.length;
-    if(!points.length){add(root,'p','No paired values for these filters.');return}
-    $('plotCSV').onclick=()=>downloadCSV(`Scout-${$year()}`,['Player','School','Season','Athlete ID','Team ID','X: '+axes[x],'Y: '+axes[y]],
-      points.map(r=>[r[SC.name],r[SC.school],r[SC.season],r[SC.athlete_id],r[SC.team_id],r[SC[x]],r[SC[y]]]));
+    const old=resize===true&&root.querySelector('svg');
+    if(!old){
+      root.replaceChildren();$('plotCSV').disabled=!points.length;
+      if(!points.length){add(root,'p','No paired values for these filters.');return}
+      $('plotCSV').onclick=()=>downloadCSV(`Scout-${$year()}`,['Player','School','Season','Athlete ID','Team ID','X: '+axes[x],'Y: '+axes[y]],
+        points.map(r=>[r[SC.name],r[SC.school],r[SC.season],r[SC.athlete_id],r[SC.team_id],r[SC[x]],r[SC[y]]]));
+    }
+    if(!points.length)return;
     const title=`${axes[y]} vs ${axes[x]} · ${points.length} of ${rows.length} player-team seasons`;
-    add(root,'p',title+' · Select a point or open a player in the table below.');
+    if(!old)add(root,'p',title+' · Select a point or open a player in the table below.');
     const w=Math.min(960,Math.max(280,root.clientWidth)),h=260;
     function svg(tag,props,parent){
       const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
       for(const [k,v] of Object.entries(props))node.setAttribute(k,v);
-      parent.append(node);return node;
+      parent?.append(node);return node;
     }
-    const chart=svg('svg',{viewBox:`0 0 ${w} ${h}`,role:'img','aria-label':title},root);
+    const chart=svg('svg',{viewBox:`0 0 ${w} ${h}`,role:'img','aria-label':title},old?null:root);
     function scale(field,horizontal){
       const values=points.map(r=>r[SC[field]]),min=Math.floor(Math.min(...values)),max=Math.max(min+1,Math.ceil(Math.max(...values)));
       const start=horizontal?50:216,end=horizontal?w-27:18;
@@ -46,6 +50,7 @@ function createScoutBoard(){
       svg('title',{},dot).textContent=r[SC.name]+values(r);
       dot.onclick=()=>detail(r);
     }
+    if(old){old.replaceWith(chart);return}
     const text=add(root,'details');add(text,'summary','Chart points as text');
     text.ontoggle=()=>{
       if(!text.open)return;
@@ -143,7 +148,7 @@ function createScoutBoard(){
   const gameFields=[['observation','Observation',1200],['tags','Tags',160],['question','Question',400],['timestamp','Video timestamp (optional)',16]];
   function scoringForm(parent,selected){
     const box=add(parent,'details');box.id='scoutForm';
-    add(box,'summary','Compare scoring form · 2–3 players').style.cssText='cursor:pointer;line-height:44px';
+    add(box,'summary','Compare scoring form · 2–3 players').style.cssText='cursor:pointer;line-height:2.75rem';
     box.ontoggle=()=>{
       if(!box.open)return;
       box.ontoggle=null;
@@ -209,7 +214,7 @@ function createScoutBoard(){
         add(card,'strong',`Change: ${change>0?'+':''}${change.toFixed(1)} PPG`);
       }
       const evidence=add(card,'details');
-      add(evidence,'summary',`Supporting games · ${name}`).style.cssText='cursor:pointer;line-height:44px';
+      add(evidence,'summary',`Supporting games · ${name}`).style.cssText='cursor:pointer;line-height:2.75rem';
       for(const [label,rows] of windows){
         if(!rows.length)continue;
         add(evidence,'b',label);
@@ -222,9 +227,9 @@ function createScoutBoard(){
     show();
   }
   function brief(r,rows,note,annotations){
-    const box=$('filmBrief');box.replaceChildren();
+    const box=$('filmBrief'),modal=$('modal');box.replaceChildren();
     const controls=add(box,'div');controls.className='row';
-    add(controls,'button','Close ×').onclick=()=>box.close();
+    add(controls,'button','Close ×').onclick=()=>{modal.inert=false;box.close()};
     add(controls,'button','Print / PDF').onclick=()=>window.print();
     const label=add(controls,'label'),include=add(label,'input');
     include.id='includeFilmNote';include.type='checkbox';label.append('Include private player and game notes');
@@ -250,7 +255,9 @@ function createScoutBoard(){
       });
     };
     add(box,'small',`Source: hoopR ${r[SC.athlete_id]} · positive-minute appearances only. ${active===r[SC.season]?'Provisional through '+release.collegeThrough+'. ':''}Missing values are not zeros. Check role and opponent context on film.`);
-    box.onclose=()=>{if(!evidenceReturn)box.replaceChildren()};box.showModal();
+    box.oncancel=()=>{modal.inert=false};
+    box.onclose=()=>{modal.inert=false;if(!evidenceReturn)box.replaceChildren()};
+    modal.inert=true;showDialog(box);
   }
   function film(r){
     if(r[SC.season]!==release.year||!data.home.schools.some(([id])=>id===r[SC.team_id]))return;

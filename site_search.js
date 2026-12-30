@@ -83,7 +83,7 @@ function siteSearch(){
         const a=add(li,'a',label);a.href='#team='+key;a.onclick=()=>box.close();
       }
     };
-    select.onchange();box.showModal();
+    select.onchange();showDialog(box);
   }
   function retry(message,action){
     status.textContent=message+' ';add(status,'button','Retry').onclick=()=>{input.focus();action()};
@@ -106,7 +106,7 @@ function siteSearch(){
     }
     close();input.value='';input.blur();
     if(item.league&&location.hash==='#team='+item.key){$('home').click();return}
-    try{history.replaceState({...history.state,fromSearch:true},'')}catch{}
+    try{history.replaceState({...historyState(),fromSearch:true},'')}catch{}
     location.hash='team='+item.key;
   }
   async function search(){
