@@ -209,7 +209,7 @@ function createNBALab(){
     const t=add(root,'table'),h=add(add(t,'thead'),'tr');
     headers().forEach((text,i)=>{const k=['name','team',...columns][i],th=add(h,'th');
       th.setAttribute('aria-sort',sortKey===k?(desc?'descending':'ascending'):'none');
-      add(th,'button',text+(sortKey===k?(desc?' ↓':' ↑'):'')).onclick=()=>{desc=k===sortKey?!desc:i>1;sortKey=k;sortRows()}});
+      add(th,'button',text+(sortKey===k?(desc?' ↓':' ↑'):'')).onclick=()=>{desc=k===sortKey?!desc:i>1;sortKey=k;sortRows();root.querySelectorAll('thead button')[i]?.focus({preventScroll:true})}});
     const body=add(t,'tbody');
     const shown=list.slice(offset,offset+pageSize),even=columns.map(k=>evenPlaces(shown.map(r=>get(r,k))));
     for(const r of shown){
@@ -287,9 +287,9 @@ function createNBALab(){
   function compare(){
     const root=$n('Pins');root.replaceChildren();root.hidden=!pinned.length;if(!pinned.length)return;
     const title=add(root,'div');title.className='row';add(title,'h2','Compare seasons · values');
-    add(title,'button','Clear').onclick=()=>{pinned=[];compare()};
+    add(title,'button','Clear').onclick=()=>{pinned=[];compare();$n('Mode').focus({preventScroll:true})};
     const keys=Object.keys(label).filter(k=>pinned.some(r=>r[k]!=null));
-    for(const r of pinned){const btn=add(root,'button',`${r.name} · ${seasonLabel(r.season)}  ×`);image(btn,r,!!r.nba_id);btn.onclick=()=>{pinned=pinned.filter(p=>p!==r);compare()}}
+    pinned.forEach((r,i)=>{const btn=add(root,'button',`${r.name} · ${seasonLabel(r.season)}  ×`);image(btn,r,!!r.nba_id);btn.onclick=()=>{pinned=pinned.filter(p=>p!==r);compare();(root.querySelectorAll(':scope > button')[Math.min(i,pinned.length-1)]||$n('Mode')).focus({preventScroll:true})}});
     const body=grid(root,['Metric',...pinned.map(r=>`${r.name} · ${seasonLabel(r.season)}`)],keys.map(k=>[label[k],...pinned.map(r=>r[k])]));
     pinned.forEach((r,i)=>{
       if(r.season!==data.home?.year)return;
@@ -554,7 +554,7 @@ function createNBALab(){
   };$n('Set').onchange=resetSort;
   for(const id of ['Min','Minutes','Search','Team','Size','With','Without','Show'])$n(id).oninput=render;
   for(const id of ['X','Y'])$n(id).onchange=plot;
-  $n('Prev').onclick=()=>{offset-=pageSize;table()};$n('Next').onclick=()=>{offset+=pageSize;table()};
+  $n('Prev').onclick=()=>{offset-=pageSize;table();if($n('Prev').disabled)$n('Next').focus({preventScroll:true})};$n('Next').onclick=()=>{offset+=pageSize;table();if($n('Next').disabled)$n('Prev').focus({preventScroll:true})};
   $n('Reset').onclick=()=>{$n('Year').selectedIndex=0;$n('Mode').selectedIndex=0;$n('Show').selectedIndex=0;pinned=[];resetView()};
   let initialized=false;
   function enter({record,back,backLabel,destination}={}){

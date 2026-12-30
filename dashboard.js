@@ -630,7 +630,7 @@ function render(){
  const list=ids.map(id=>people.get(id).filter(r=>(!$('level').value||r[3]===$('level').value)&&(+r[5]>=+$('games').value)));
  playerMatrix(list);
  labels=[...new Set(list.flat().map(r=>r[2]))].sort();const stats=[];
- ids.forEach((id,i)=>{const name=names(id)[0];legend(name,i,()=>{ids=ids.filter(n=>n!==id);search();render()});series.push({name,points:list[i].map(r=>[labels.indexOf(r[2]),r[k],`${seasonLabel(r[2])} · ${r[4]}`])});const peak=list[i].filter(r=>r[k]!=null).sort((a,b)=>b[k]-a[k])[0];stats.push([name,peak?.[k],peak?`${seasonLabel(peak[2])} · ${peak[3]} · `:'No qualifying value',peak])});summary('Peak season  /  '+$('unit').textContent,stats);
+ ids.forEach((id,i)=>{const name=names(id)[0];legend(name,i,()=>{ids=ids.filter(n=>n!==id);search();render();(picks.querySelectorAll('button')[Math.min(i,ids.length-1)]||$('search')).focus({preventScroll:true})});series.push({name,points:list[i].map(r=>[labels.indexOf(r[2]),r[k],`${seasonLabel(r[2])} · ${r[4]}`])});const peak=list[i].filter(r=>r[k]!=null).sort((a,b)=>b[k]-a[k])[0];stats.push([name,peak?.[k],peak?`${seasonLabel(peak[2])} · ${peak[3]} · `:'No qualifying value',peak])});summary('Peak season  /  '+$('unit').textContent,stats);
  rows=list.flat().map(r=>[names(r[0])[0]+(r[11]?' †':''),...r.slice(2,11),r[0]])
  }else{
  let cols;
@@ -786,7 +786,7 @@ $('clearCompare').onclick=()=>{
   catch{$('saveStatus').textContent='Browser storage unavailable.'}
 };
 $('reset').onclick=()=>{$('columns').value='all';ids=[127998,71877];$('search').value='';$('level').value='';$('metric').value='ppg';$('games').value=0;search();render()};
-$('prev').onclick=()=>{page--;drawTable()};$('next').onclick=()=>{page++;drawTable()};
+$('prev').onclick=()=>{page--;drawTable();if($('prev').disabled)$('next').focus({preventScroll:true})};$('next').onclick=()=>{page++;drawTable();if($('next').disabled)$('prev').focus({preventScroll:true})};
 $('export').onclick=()=>downloadCSV(tabs[tab].textContent,...(tabs[tab].id==='nba'?nbaLab.csv():exportRows()));
 function downloadCSV(name,head,rows){const csv=[head,...rows].map(r=>head.map((_,i)=>{let v=r[i]??'';if(typeof v==='string'&&/^\s*[=+@-]/.test(v))v="'"+v;return '"'+String(v).replaceAll('"','""')+'"'}).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv'}));a.download='Baseline-'+name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 function exportRows(){

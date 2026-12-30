@@ -1776,6 +1776,58 @@ class DemoBuildTests(unittest.TestCase):
                     self.assertTrue(res['ok'], (h, 'back', step, res))
             browser.close()
 
+    def test_keyboard_focus_survives_sort_pagination_and_chip_removal(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest('Playwright not installed')
+        url = (self.site / 'index.html').as_uri()
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            page = browser.new_page(viewport={'width': 1280, 'height': 800})
+            page.set_default_timeout(8000)
+
+            # 1. NBA Lab sort header keeps focus on the clicked column button.
+            page.goto(url + '#view=nba')
+            page.wait_for_selector('#nbaTable thead button')
+            gp = page.locator('#nbaTable thead button').nth(3)
+            gp.focus()
+            gp.press('Enter')
+            self.assertEqual(page.evaluate("document.activeElement?.closest('#nbaTable thead button')?.textContent?.split(' ')[0]"), 'GP')
+
+            # 2. NBA Lab pagination moves focus to the opposite button when disabled.
+            page.locator('#nbaNext').focus()
+            while not page.locator('#nbaNext').is_disabled():
+                page.keyboard.press('Enter')
+            self.assertEqual(page.evaluate('document.activeElement?.id'), 'nbaPrev')
+            while not page.locator('#nbaPrev').is_disabled():
+                page.keyboard.press('Enter')
+            self.assertEqual(page.evaluate('document.activeElement?.id'), 'nbaNext')
+
+            # 3. NBA Lab pinned comparison removal keeps focus off document.body.
+            page.select_option('#nbaMode', 'teams')
+            page.wait_for_selector('#nbaTable tbody button')
+            for idx in (0, 1):
+                page.locator('#nbaTable tbody button').nth(idx).click()
+                page.wait_for_selector('#nbaCard[open]')
+                page.locator('#nbaCard button', has_text='Compare season').click()
+            page.wait_for_selector('#nbaPins:not([hidden])')
+            page.locator('#nbaPins button', has_text='×').first.focus()
+            page.keyboard.press('Enter')
+            self.assertTrue(page.evaluate("document.activeElement?.closest('#nbaPins') !== null && document.activeElement.tagName === 'BUTTON'"))
+            page.keyboard.press('Enter')
+            self.assertNotEqual(page.evaluate('document.activeElement?.tagName'), 'BODY')
+
+            # 4. Compare Players chip removal moves focus to remaining chip, then #search.
+            page.goto(url + '#view=compare')
+            page.wait_for_selector('#picks button')
+            page.locator('#picks button').first.focus()
+            page.keyboard.press('Enter')
+            self.assertTrue(page.evaluate("document.activeElement?.closest('#picks button') !== null"))
+            page.keyboard.press('Enter')
+            self.assertEqual(page.evaluate('document.activeElement?.id'), 'search')
+            browser.close()
+
     def test_demo_saved_notice_omits_hidden_scouting_items(self):
         try:
             from playwright.sync_api import sync_playwright
