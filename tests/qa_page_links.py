@@ -1158,17 +1158,17 @@ class Links(DashboardCase):
         """The message carries the page's address and the data dates, and nothing the reader typed."""
         p, dates = self.page, release()
         data = 'Data: '+', '.join(f'{name} finals through {day}' for name, day in (('College', dates['collegeThrough']), ('NBA', dates['nbaThrough'])) if day)
-        # Read the address as the mail app would get it, without opening one.
+        # Read the address GitHub would get, without opening it.
         p.evaluate("""addEventListener('click',e=>{if(e.target.id==='feedback'){window.mail=e.target.href;e.preventDefault()}})""")
 
         def message(press):
             p.evaluate('window.mail=null')
             press()
             link = urlsplit(p.evaluate('window.mail'))
-            self.assertEqual((link.scheme, link.path), ('mailto', 'feedback@example.com'))
+            self.assertEqual((link.scheme, link.netloc, link.path), ('https', 'github.com', '/Chris-Dunevant/Baseline-public/issues/new'))
             fields = parse_qs(link.query)
-            self.assertEqual(set(fields), {'subject', 'body'})
-            return fields['body'][0].strip().split('\r\n')
+            self.assertEqual(set(fields), {'title', 'body'})
+            return fields['body'][0].strip().split('\n')
 
         link = p.locator('#feedback')
         self.assertEqual((link.inner_text(), link.count()), ('Send feedback', 1))
@@ -1180,7 +1180,7 @@ class Links(DashboardCase):
                     p.wait_for_function('v=>location.hash.startsWith("#view="+v)', arg=view)
                     if view != 'methods':
                         self.settled(p)
-                page = p.url if p.url.startswith('http') else '#'+p.url.split('#')[1]
+                page = '#'+p.url.split('#')[1]
                 self.assertEqual(message(link.click), ['Page: '+page, data])
         # Back changes the page while the link keeps keyboard focus.
         link.focus()

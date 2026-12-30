@@ -34,7 +34,7 @@ def check(root):
 
     page=(root/'index.html').read_text(encoding='utf8')
     data=json.loads(page.split('const data=',1)[1].splitlines()[0].rstrip(';'))
-    assert not any(token in page for token in ('@SCRIPT@','@site_search.js@','@team_layout.js@','@scout_board.js@','/root/'))
+    assert not any(token in page for token in ('@SCRIPT@','@site_search.js@','@team_layout.js@','@scout_board.js@','/root/',str(Path.home())+'/'))
     release=data['release']
     year=release['year']
     directory=load('bundle-directory.js')

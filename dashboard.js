@@ -688,11 +688,12 @@ function exportRows(){
  return [head,rows];
 }
 // Written as it is used, so it always names the page on screen. A standings address can hold search text, which stays out.
+// The issue is public, so only the public demo names its own address.
 $('feedback').onpointerenter=$('feedback').onfocus=$('feedback').onclick=e=>{
-  const hash=location.hash.replace(/&find=[^&]*/,'');
+  const hash=location.hash.replace(/&find=[^&]*/g,'');
   const through=[['College',collegeThrough],['NBA',nbaThrough]].filter(([,day])=>day).map(([name,day])=>`${name} finals through ${day}`);
-  const body=['','',`Page: ${homePage?homePage.siteLink(hash):hash}`,`Data: ${through.join(', ')}`].join('\r\n');
-  e.currentTarget.href=`mailto:feedback@example.com?subject=${encodeURIComponent('Baseline feedback')}&body=${encodeURIComponent(body)}`;
+  const body=['','',`Page: ${location.origin==='https://chris-dunevant.github.io'?location.origin+location.pathname:''}${hash}`,`Data: ${through.join(', ')}`].join('\n');
+  e.currentTarget.href=`https://github.com/Chris-Dunevant/Baseline-public/issues/new?title=${encodeURIComponent('Baseline feedback')}&body=${encodeURIComponent(body)}`;
 };
 window.onresize=()=>{if(tab===-1||!$('loadStatus').hidden)return;if(tabs[tab].id==='nba')nbaLab.resize();else resizeChart?.()};
 $('clearSaved').onclick=()=>{

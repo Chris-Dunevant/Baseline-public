@@ -12,6 +12,8 @@ Baseline is a basketball analytics dashboard covering college and the NBA. It li
 
 [Phone layout](docs/images/mobile.png)
 
+**[Try the live demo](https://chris-dunevant.github.io/Baseline-public/)** with invented teams and players.
+
 A private beta is running with invited testers. [Contact me on GitHub](https://github.com/Chris-Dunevant) for access.
 
 ## What it answers
@@ -31,6 +33,7 @@ A private beta is running with invited testers. [Contact me on GitHub](https://g
 | Page assembly and data bundles | `dashboard_data.py`, `nba_bundle.py` |
 | Dashboard (no framework) | `dashboard.*`, `home.*`, `nba.*` and the other `.js` files |
 | Release with a backup and file-by-file verification | `publish_nba.py` |
+| Demo with invented data | `demo.py` |
 
 Choices that shaped it:
 
@@ -39,12 +42,28 @@ Choices that shaped it:
 - **Unfinished seasons are kept out** of completed follow-up groups.
 - **Totals are compared across sources**, and disagreements are shown instead of silently fixed.
 
+## Try the demo
+
+**[Open the live demo](https://chris-dunevant.github.io/Baseline-public/)**. Every team, player and game in it is invented.
+
+To build it yourself, no source database is needed:
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -r requirements.txt
+python demo.py
+python -m http.server 9100 --bind 127.0.0.1 --directory demo-site
+```
+
+Open `http://127.0.0.1:9100/` for the team page (with "What changed?"), player comparison and NBA Lab. The other tabs need real data, so the demo hides them.
+
 ## Run the tests
 
 You need Python 3.11 or newer.
 
 ```sh
-python -m venv .venv
+python3 -m venv .venv
 . .venv/bin/activate
 pip install -r requirements.txt
 python -m unittest discover -s tests
@@ -54,7 +73,7 @@ Tests that need the source data skip themselves. The `tests/qa_*.py` files check
 
 ## What is not included
 
-This repository contains code, not a dataset, so **it cannot build the full dashboard by itself**. The databases, downloaded files, player photos, team logos and two source-mapping files are left out because their publishers' terms apply. Automation for the live server is also left out. The screenshots come from an edition without photos or logos.
+This repository contains code, not a dataset, so it can build the demo but **not the full dashboard**. The databases, downloaded files, player photos and team logos are left out because their publishers' terms apply. So are the lists that go with them: `legacy.json`, `historical_schools.csv` and everything under `media/`. Automation for the live server is also left out. The screenshots come from an edition without photos or logos.
 
 ## More detail
 

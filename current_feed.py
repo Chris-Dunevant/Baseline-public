@@ -1,7 +1,7 @@
 """Download a candidate snapshot of the current season for review.
 
 Run: .venv/bin/python -B current_feed.py YYYY-MM-DD
-Uses the network. `morning_update.py` runs it daily. Writes a new folder beside the
+Uses the network. Writes a new folder beside the
 reviewed inputs and never changes them, `current.json` or the dashboard.
 """
 from datetime import date, datetime, timedelta, timezone

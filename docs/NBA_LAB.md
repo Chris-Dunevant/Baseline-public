@@ -1,6 +1,6 @@
 # NBA Lab
 
-Use **NBA Lab** in Pathways. The ending-year selector covers 1996–97 through 2025–26 regular seasons. Use the table selector to switch between counting stats, efficiency, shooting, per-minute or possession rates, tracking and measurements. The scatter plot uses the current filters; dashed lines are unweighted means of displayed pairs. Click a name or point for a season card, game log and shot mix. Pin up to three seasons (the fourth replaces the oldest). CSV exports the full sorted, filtered table, not just the page. These are independent analytics, not replicas of proprietary metrics. Databallr links open externally and are not data sources.
+Use the **NBA Lab** tab. Full detail covers the 1996–97 through 2025–26 regular seasons. Earlier seasons, back to 1949–50, have fewer statistics, and a season in progress is marked as provisional. Use the table selector to switch between counting stats, efficiency, shooting, per-minute or possession rates, tracking and measurements. The scatter plot uses the current filters; dashed lines are unweighted means of displayed pairs. Click a name or point for a season card, game log and shot mix. Pin up to three seasons (the fourth replaces the oldest). CSV exports the full sorted, filtered table, not just the page. These are independent analytics, not replicas of proprietary metrics. Databallr links open externally and are not data sources.
 
 ## From Players
 
@@ -20,11 +20,13 @@ Snapshot checks: `nba_players` for 2026 with GP ≥20 has 452 available TS% valu
 
 ## Rebuild
 
-With the source database in place (it is not in this repository):
+These steps need the source database and the `media/` image lists, which are not in this repository:
 
 ```sh
 python dev.py init
 python pipeline.py migrate
+python history.py
+python boxes.py
 python nba_lab.py
 python research.py
 ```

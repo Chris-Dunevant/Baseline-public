@@ -376,17 +376,7 @@ class Navigation(DashboardCase):
     def test_private_downloads(self):
         p=self.page
         show(p, 'quality')
-        if p.url.startswith('file:') and '/team-review/' in p.url:
-            self.assertEqual(p.locator('#portable a[download]').count(),9)
-            p.click('#portable summary')
-            with p.expect_download() as dl:
-                p.click('#portable a[download="teams.sqlite"]')
-            import sqlite3
-            from contextlib import closing
-            with closing(sqlite3.connect(dl.value.path().as_uri()+'?mode=ro',uri=True)) as db:
-                self.assertEqual(db.execute('select count(*) from teams').fetchone()[0],395)
-        else:
-            self.assertEqual(p.locator('#portable a').count(),0)
+        self.assertEqual(p.locator('#portable a').count(),0)
     def test_short_season(self):
         p=self.page
         p.select_option('#homeCollege','150')

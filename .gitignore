@@ -14,5 +14,7 @@ backups/
 *.duckdb*
 *.parquet
 media/
+demo-site/
+demo-shots/
 .vscode/
 .env*

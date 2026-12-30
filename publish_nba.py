@@ -14,6 +14,8 @@ import current
 import dashboard_data
 import college_scores
 
+# The folder a web server serves, and its address for checking the published files.
+SERVED = os.environ.get('BASELINE_URL', 'http://127.0.0.1:8000/')
 SITE = Path(os.environ.get('BASELINE_SITE', dev.LOCAL.parent/'site'))
 OUT = dev.LOCAL.parent/'research'
 ASSET = re.compile(r'index\.html|(?:bundle-(?:careers|pro)|nba-[0-9]{4})\.bin|bundle-(?:careers|pro|recruits|directory|gaps|logos|(?:scout|moves)-[0-9]{4})\.js|(?:nba|college)-[0-9]{4}\.js|program-[1-9][0-9]*\.js|art-[0-9a-f]{24}\.(?:png|webp)')
@@ -122,7 +124,7 @@ def publish(*,check_routes=None):
             for f in batch:
                 (stage/f.name).replace(SITE/f.name)
             for f in batch:
-                with http.open('http://127.0.0.1:8000/'+f.name,timeout=15) as response:
+                with http.open(SERVED+f.name,timeout=15) as response:
                     if response.read()!=f.read_bytes():
                         raise ValueError('Served bytes differ: '+f.name)
             if check_routes is not None:
