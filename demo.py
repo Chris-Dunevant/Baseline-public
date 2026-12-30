@@ -962,7 +962,18 @@ def assemble_demo_html(data):
         ("add(box,'small',`Source: hoopR ${r[SC.athlete_id]} · positive-minute", "add(box,'small',`SAMPLE DATA: this player and every number here are invented. Positive-minute"),
         ('Membership filters apply to reported groups, not all stints. Available from 2007–08.', 'Membership filters apply to every group that shared the floor.'),
         (' Photos: ${players.filter(p=>p.season===y&&p.photo).length} of ${players.filter(p=>p.season===y).length} this season. Initials indicate unavailable images.', ''),
-        ('Game history includes dated scores back to 1949–50 where available. Earlier scores may lack player boxes. ', 'Team game history covers one season, so earlier-year game history, program history and transfers are empty; player histories go back further. '),
+        ('Game history includes dated scores back to 1949–50 where available. Earlier scores may lack player boxes. ', 'Team game history covers one season, so earlier-year game history, program history and transfers are omitted; player histories go back further. '),
+        ('Transfers are observed school changes in consecutive playing seasons, not portal entries. ', ''),
+        ('    history(team,boxes);\n    programRecord(team.record);\n', ''),
+        ("    list(card('departures','Transfers out','Most recent first'),team.moves,5,(el,[pid,y,dest,tid,before,after,playerName,logo])=>{\n"
+         "      const change=after!=null&&before!=null?after-before:null;\n"
+         "      const name=line(el,playerName,`→ ${dest} · ${y-1}–${String(y).slice(-2)}`,one(after)+' PPG',change==null?'':signed(change)+' vs prior year',pid,change);\n"
+         "      if(y===year&&data.home.peers[tid]){\n"
+         "        const note=name.nextElementSibling;note.textContent='→ ';\n"
+         "        evidenceLink(note,dest,`#team=college:${tid}`);note.append(` · ${season}`);\n"
+         "      }\n"
+         "      collegeLogo(name,y,tid,logo);\n"
+         "    },'No consecutive-season school changes found.');\n", ''),
         ('In 2017–18 through 2025–26, after 10 games the expected win share missed the rest-of-season win percentage by 11.1 percentage points on average, versus 12.3 for the actual win percentage. The smaller differences after 20 and 40 games were inconclusive. This describes games played, not future wins or luck. College results did not consistently improve.',
          'This describes games played, not future wins or luck.'),
         ('// In 2022–26, net rating over five conference games correlated .64 with the rest of the schedule, against .42 over one.\n', ''),

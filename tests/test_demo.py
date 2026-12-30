@@ -2202,6 +2202,29 @@ class DemoBuildTests(unittest.TestCase):
                         with self.assertRaises(EnteredBody):
                             getattr(case, name)()
 
+    def test_demo_hides_empty_college_history_and_transfer_cards(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest('Playwright not installed')
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            page = browser.new_page(viewport={'width': 1280, 'height': 900})
+            page.set_default_timeout(8000)
+            page.goto((self.site / 'index.html').as_uri() + '#team=college:9001')
+            page.wait_for_selector('#collegeLeaders button')
+            card_ids = page.locator('#teamContent > article').evaluate_all('els => els.map(e => e.id)')
+            self.assertEqual(card_ids, ['form', 'collegeLeaders', 'alumni', 'possession'])
+            for omitted in ('onThisDay', 'programHistory', 'departures'):
+                self.assertEqual(page.locator(f'#{omitted}').count(), 0, omitted)
+            page.click('#customizeTeam summary')
+            layout_cards = page.locator('#layoutCards > div').evaluate_all('els => els.map(e => e.id)')
+            self.assertEqual(layout_cards, ['layout-form', 'layout-collegeLeaders', 'layout-alumni', 'layout-possession'])
+            foot = page.inner_text('.homeFoot')
+            self.assertIn('are omitted', foot)
+            self.assertNotIn('portal entries', foot)
+            browser.close()
+
 
 if __name__ == '__main__':
     unittest.main()
