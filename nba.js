@@ -253,13 +253,13 @@ function createNBALab(){
         svg(s,'line',{x1:horizontal?p:58,x2:horizontal?p:w-30,y1:horizontal?19:p,y2:horizontal?h-46:p,stroke:'#e1e9eb'});
         if(horizontal)txt(p,h-28,msg);else txt(50,p+4,msg,'end')}
       const mean=pos(vals.reduce((a,b)=>a+b,0)/vals.length);
-      svg(s,'line',{x1:horizontal?mean:58,x2:horizontal?mean:w-30,y1:horizontal?19:mean,y2:horizontal?h-46:mean,stroke:'#809aa2','stroke-dasharray':'4 4'});
+      svg(s,'line',{x1:horizontal?mean:58,x2:horizontal?mean:w-30,y1:horizontal?19:mean,y2:horizontal?h-46:mean,stroke:'var(--line)','stroke-dasharray':'4 4'});
       return pos;
     }
     const sx=scale(x,true),sy=scale(y,false);txt(w/2,h-5,label[x]);txt(12,11,label[y],'start');
     const values=r=>` · ${label[x]} ${fmt(get(r,x))} · ${label[y]} ${fmt(get(r,y))}`;
     for(const r of points){const cx=sx(get(r,x)),cy=sy(get(r,y)),msg=r.name+values(r);
-      const mark=svg(s,'circle',{cx,cy,r:points.length<60?5:3.8,fill:'#007d6c','fill-opacity':.65,stroke:'white','stroke-width':.6});
+      const mark=svg(s,'circle',{cx,cy,r:points.length<60?5:3.8,fill:'#007d6c','fill-opacity':.75,stroke:'white','stroke-width':.6});
       svg(mark,'title',{},msg);mark.onmouseenter=()=>$n('Hover').textContent=msg;mark.onclick=()=>card(r);
       if(points.length<=8)txt(cx,cy-9,r.nba_id?r.name.split(' ').at(-1):r.team).setAttribute('pointer-events','none');
     }

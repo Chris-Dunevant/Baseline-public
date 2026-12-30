@@ -1973,6 +1973,44 @@ class DemoBuildTests(unittest.TestCase):
             self.assertEqual(page.evaluate(check_js), [], 'nba_pins')
             browser.close()
 
+    def test_nba_chart_points_and_mean_lines_meet_non_text_contrast(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest('Playwright not installed')
+        url = (self.site / 'index.html').as_uri()
+        contrast_js = """() => {
+            const parse = s => s.match(/[0-9.]+/g).slice(0, 3).map(Number);
+            const lum = ([r, g, b]) => {
+                const f = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+                return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+            };
+            const cr = (a, b) => { const la = lum(a), lb = lum(b); return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05); };
+            const bg = parse(getComputedStyle(document.body).backgroundColor);
+            const dot = document.querySelector('#nbaChart circle');
+            const ds = getComputedStyle(dot);
+            const fg = parse(ds.fill), alpha = parseFloat(ds.fillOpacity || '1');
+            const blended = fg.map((c, i) => c * alpha + bg[i] * (1 - alpha));
+            const mean = document.querySelector('#nbaChart line[stroke-dasharray]');
+            const ms = getComputedStyle(mean);
+            return {
+                dot: Math.round(cr(blended, bg) * 100) / 100,
+                mean: Math.round(cr(parse(ms.stroke), bg) * 100) / 100,
+            };
+        }"""
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            for theme in ('light', 'dark'):
+                page = browser.new_page(viewport={'width': 1280, 'height': 800}, color_scheme=theme)
+                page.set_default_timeout(8000)
+                page.goto(url + '#view=nba')
+                page.wait_for_selector('#nbaChart circle')
+                ratios = page.evaluate(contrast_js)
+                self.assertGreaterEqual(ratios['dot'], 3.0, (theme, ratios))
+                self.assertGreaterEqual(ratios['mean'], 3.0, (theme, ratios))
+                page.close()
+            browser.close()
+
     def test_demo_saved_notice_omits_hidden_scouting_items(self):
         try:
             from playwright.sync_api import sync_playwright
