@@ -58,7 +58,7 @@ function $year(){return Number($('season').value)}
 const names=id=>{const rows=people.get(id);return [...new Set([rows.at(-1)[1],rows[0][1]])]};
 function search(){const q=fold($('search').value.trim()),hits=$('hits');hits.replaceChildren();if(!q)return;
  for(const [id,list] of people){if(!ids.includes(id)&&(names(id).some(n=>fold(n).includes(q))||String(id)===q)){const [name,then]=names(id);
- const btn=add(hits,'button',`${name}${then?` (also ${then})`:''} · ${id} · ${list[0][4]}`);btn.onclick=()=>{if(ids.length>=3)ids.shift();ids.push(id);$('search').value='';search();render()};if(hits.children.length===7)break}}
+ const btn=add(hits,'button',`${name}${then?` (also ${then})`:''} · ${id} · ${list[0][4]}`);btn.onclick=()=>{if(ids.length>=3)ids.shift();ids.push(id);$('search').value='';search();render();$('search').focus({preventScroll:true})};if(hits.children.length===7)break}}
  if(!hits.children.length)add(hits,'p','No matches outside selection')}
 
 function summary(title,items){const box=$('summary');box.replaceChildren();add(box,'div',title).className='eyebrow';const max=Math.max(1,...items.map(a=>Math.abs(a[1]||0)));
@@ -755,6 +755,10 @@ tabs.forEach((b,i)=>b.onclick=e=>{
 });
 $('paths').onclick=()=>$('pathViews').querySelector('button').click();
 $('search').oninput=search;$('search').onkeydown=e=>{if(e.key==='Escape')$('hits').replaceChildren();if(e.key==='Enter')$('hits').querySelector('button')?.click()};
+const searchWrap=$('search').closest('label');
+$('hits').onkeydown=e=>{if(e.key==='Escape'){$('hits').replaceChildren();$('search').focus({preventScroll:true})}};
+searchWrap.addEventListener('focusout',e=>{if(e.relatedTarget&&!searchWrap.contains(e.relatedTarget))$('hits').replaceChildren()});
+document.addEventListener('pointerdown',e=>{if(!searchWrap.contains(e.target))$('hits').replaceChildren()});
 for(const id of ['level','metric','games','find','season','conf','minimum','surge','provider','year'])$(id).oninput=()=>{render()};
 const comparisonKey='pathways.comparison',filterIds=['level','metric','games','columns'];
 function savedAvailable(available){$('restoreCompare').disabled=$('clearCompare').disabled=!available}

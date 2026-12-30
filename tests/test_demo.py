@@ -1828,6 +1828,42 @@ class DemoBuildTests(unittest.TestCase):
             self.assertEqual(page.evaluate('document.activeElement?.id'), 'search')
             browser.close()
 
+    def test_compare_search_hits_dismiss_on_escape_and_blur(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest('Playwright not installed')
+        url = (self.site / 'index.html').as_uri()
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            page = browser.new_page(viewport={'width': 390, 'height': 844})
+            page.set_default_timeout(8000)
+            page.goto(url + '#view=compare')
+            page.wait_for_selector('#lines tbody tr')
+
+            # Escape while focused on a suggestion button closes #hits and returns focus to #search.
+            page.locator('#search').focus()
+            page.keyboard.type('Caleb')
+            page.wait_for_selector('#hits button')
+            page.keyboard.press('Tab')
+            self.assertTrue(page.evaluate("document.activeElement?.closest('#hits button') !== null"))
+            page.keyboard.press('Escape')
+            self.assertEqual(page.locator('#hits button').count(), 0)
+            self.assertEqual(page.evaluate('document.activeElement?.id'), 'search')
+
+            # Moving focus outside #search/#hits dismisses #hits so controls below stay reachable.
+            page.fill('#search', 'Caleb')
+            page.wait_for_selector('#hits button')
+            page.locator('#level').focus()
+            self.assertEqual(page.locator('#hits button').count(), 0)
+
+            # Clicking outside dismisses #hits.
+            page.fill('#search', 'Caleb')
+            page.wait_for_selector('#hits button')
+            page.locator('#heading').click()
+            self.assertEqual(page.locator('#hits button').count(), 0)
+            browser.close()
+
     def test_demo_saved_notice_omits_hidden_scouting_items(self):
         try:
             from playwright.sync_api import sync_playwright
