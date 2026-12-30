@@ -723,8 +723,9 @@ def build_college_artifacts(games, rosters, alumni_by_school):
                 g['day'], school_info[opp][0], pts, allowed,
                 leader['player']['name'], leader['pts'], g['gid'],
             ])
+            team_used = own_t['fga'] + 0.475 * own_t['fta'] + own_t['tov']
             for r in lines:
-                player_games[(tid, r['player']['ext_id'])].append((g['gid'], g['day'], school_info[opp][0], r, poss, own_t['seconds']))
+                player_games[(tid, r['player']['ext_id'])].append((g['gid'], g['day'], school_info[opp][0], r, poss, own_t['seconds'], team_used))
 
     # Opponent win percentages for SOS
     win_pct = {tid: team_acc[tid]['wins'] / team_acc[tid]['gp'] for tid in team_acc}
@@ -776,22 +777,22 @@ def build_college_artifacts(games, rosters, alumni_by_school):
             pgp = len(apps)
             if pgp == 0:
                 continue
-            pts_list = [r['pts'] for _, _, _, r, _, _ in apps]
+            pts_list = [r['pts'] for _, _, _, r, _, _, _ in apps]
             tot_pts = sum(pts_list)
-            tot_min = sum(r['seconds'] for _, _, _, r, _, _ in apps) / 60.0
-            tot_reb = sum(r['reb'] for _, _, _, r, _, _ in apps)
-            tot_ast = sum(r['ast'] for _, _, _, r, _, _ in apps)
-            tot_stl = sum(r['stl'] for _, _, _, r, _, _ in apps)
-            tot_blk = sum(r['blk'] for _, _, _, r, _, _ in apps)
-            tot_tov = sum(r['tov'] for _, _, _, r, _, _ in apps)
-            tot_fgm = sum(r['fgm'] for _, _, _, r, _, _ in apps)
-            tot_fga = sum(r['fga'] for _, _, _, r, _, _ in apps)
-            tot_tpm = sum(r['tpm'] for _, _, _, r, _, _ in apps)
-            tot_tpa = sum(r['tpa'] for _, _, _, r, _, _ in apps)
-            tot_fta = sum(r['fta'] for _, _, _, r, _, _ in apps)
+            tot_min = sum(r['seconds'] for _, _, _, r, _, _, _ in apps) / 60.0
+            tot_reb = sum(r['reb'] for _, _, _, r, _, _, _ in apps)
+            tot_ast = sum(r['ast'] for _, _, _, r, _, _, _ in apps)
+            tot_stl = sum(r['stl'] for _, _, _, r, _, _, _ in apps)
+            tot_blk = sum(r['blk'] for _, _, _, r, _, _, _ in apps)
+            tot_tov = sum(r['tov'] for _, _, _, r, _, _, _ in apps)
+            tot_fgm = sum(r['fgm'] for _, _, _, r, _, _, _ in apps)
+            tot_fga = sum(r['fga'] for _, _, _, r, _, _, _ in apps)
+            tot_tpm = sum(r['tpm'] for _, _, _, r, _, _, _ in apps)
+            tot_tpa = sum(r['tpa'] for _, _, _, r, _, _, _ in apps)
+            tot_fta = sum(r['fta'] for _, _, _, r, _, _, _ in apps)
             p_plays = tot_fga + 0.475 * tot_fta + tot_tov
-            t_plays = sum(r['on']['fga'] + 0.475 * r['on']['fta'] + r['on']['tov'] for _, _, _, r, _, _ in apps)
-            p_poss = sum(ps * (5.0 * r['seconds'] / ts) for _, _, _, r, ps, ts in apps)
+            t_plays = sum(used * (5.0 * r['seconds'] / ts) for _, _, _, r, _, ts, used in apps)
+            p_poss = sum(ps * (5.0 * r['seconds'] / ts) for _, _, _, r, ps, ts, _ in apps)
 
             ppg = round(tot_pts / pgp, 2)
             mpg = round(tot_min / pgp, 1)
@@ -807,7 +808,7 @@ def build_college_artifacts(games, rosters, alumni_by_school):
             prior_slice = pts_list[5:15]
             prior10 = round(sum(prior_slice) / len(prior_slice), 1) if prior_slice else None
             form_chg = round(last5 - prior10, 1) if prior10 is not None else None
-            last5_mpg = sum(r['seconds'] for _, _, _, r, _, _ in apps[:5]) / (60.0 * min(5, pgp))
+            last5_mpg = sum(r['seconds'] for _, _, _, r, _, _, _ in apps[:5]) / (60.0 * min(5, pgp))
             surge = bool(form_chg is not None and form_chg >= 5.0 and last5_mpg >= 20.0)
             ast_to = round(tot_ast / tot_tov, 2) if tot_tov > 0 else None
             tpa_g = round(tot_tpa / pgp, 2)
@@ -821,7 +822,7 @@ def build_college_artifacts(games, rosters, alumni_by_school):
             ])
             logs_map[str(aid)] = [
                 [gid, day, opp_name, round(r['seconds'] / 60.0, 1), r['pts'], r['reb'], r['ast'], r['tov']]
-                for gid, day, opp_name, r, _, _ in apps
+                for gid, day, opp_name, r, _, _, _ in apps
             ]
             college_totals.append([tid, aid, p['name'], pgp, int(round(tot_min)), tot_pts, tot_reb, tot_ast, tot_stl, tot_blk])
             career_college_rows.append([

@@ -236,6 +236,35 @@ class DemoBuildTests(unittest.TestCase):
         # Field average agrees with all college game scores.
         self.assertAlmostEqual(self.data['home']['field']['college'][0], sum(all_scores) / len(all_scores), places=3)
 
+    def test_college_usage_and_pts100_match_box_estimates(self):
+        """College roster usage % and points/100 match the Methods minutes-estimated box formula."""
+        sc = {k: i for i, k in enumerate(self.data['scoutColumns'])}
+        for tid, school_name in self.data['home']['schools']:
+            prog = load_js_assignment(self.site / f'program-{tid}.js')
+            by_player = defaultdict(lambda: [0.0, 0.0, 0.0, 0.0])  # p_plays, est_team_plays, pts, est_poss
+            for own, opp in prog['boxes'].values():
+                ot, oppt = own['totals'], opp['totals']
+                team_secs = sum(p[2] for p in own['players'])
+                team_used = ot['fga'] + 0.475 * ot['fta'] + ot['tov']
+                poss = (
+                    (ot['fga'] + 0.475 * ot['fta'] + ot['tov'] - ot['orb'])
+                    + (oppt['fga'] + 0.475 * oppt['fta'] + oppt['tov'] - oppt['orb'])
+                ) / 2.0
+                for p in own['players']:
+                    frac = 5.0 * p[2] / team_secs
+                    acc = by_player[p[0]]
+                    acc[0] += p[10] + 0.475 * p[14] + p[8]  # fga + 0.475 * fta + tov
+                    acc[1] += team_used * frac
+                    acc[2] += p[3]
+                    acc[3] += poss * frac
+            for r in prog['roster']:
+                aid = r[sc['athlete_id']]
+                p_plays, est_team_plays, pts, est_poss = by_player[aid]
+                expected_usg = round(100.0 * p_plays / est_team_plays, 1)
+                expected_pts100 = round(100.0 * pts / est_poss, 1)
+                self.assertEqual(r[sc['usage_pct']], expected_usg, f"{school_name} / {r[sc['name']]}")
+                self.assertEqual(r[sc['pts100']], expected_pts100, f"{school_name} / {r[sc['name']]}")
+
     def assert_boxes_possible(self, a, b, periods):
         """Two sides of one game, each {pts, fgm, fga, tpm, tpa, ftm, fta, orb, drb, ast, stl, blk, tov, pf}."""
         for own, opp in ((a, b), (b, a)):
