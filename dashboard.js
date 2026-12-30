@@ -837,20 +837,29 @@ $('clearSaved').onclick=()=>{
   const finder=$('siteFinder'),stamp=$('stamp'),theme=$('theme');
   if(!bar||!brand||!nav||!finder||!stamp||!theme)return;
   const medium=matchMedia('(max-width:1400px)'),narrow=matchMedia('(max-width:740px)');
-  const apply=()=>{
+  let waiting=false;
+  const onFocusOut=e=>{
+    if(bar.contains(e.relatedTarget))return;
+    waiting=false;bar.removeEventListener('focusout',onFocusOut);
+    apply(false);
+  };
+  const apply=(defer=true)=>{
     const order=narrow.matches?[brand,stamp,theme,finder,nav]
       :medium.matches?[brand,finder,stamp,theme,nav]
       :[brand,nav,finder,stamp,theme];
-    if(order.every((el,i)=>bar.children[i]===el))return;
-    if(bar.contains(document.activeElement)){
-      bar.addEventListener('focusout',()=>{if(!bar.contains(document.activeElement))apply()},{once:true});
+    if(order.every((el,i)=>bar.children[i]===el)){
+      if(waiting){waiting=false;bar.removeEventListener('focusout',onFocusOut)}
+      return;
+    }
+    if(defer&&bar.contains(document.activeElement)){
+      if(!waiting){waiting=true;bar.addEventListener('focusout',onFocusOut)}
       return;
     }
     bar.append(...order);
   };
   apply();
-  medium.addEventListener('change',apply);
-  narrow.addEventListener('change',apply);
+  medium.addEventListener('change',()=>apply());
+  narrow.addEventListener('change',()=>apply());
 })();
 restoreView();
 const clearedState=historyState();

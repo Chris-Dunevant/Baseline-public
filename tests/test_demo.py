@@ -1737,6 +1737,36 @@ class DemoBuildTests(unittest.TestCase):
                 for a, b in zip(seen, seen[1:]):
                     self.assertTrue(b['y'] > a['y'] + 4 or (abs(b['y'] - a['y']) <= 4 and b['x'] >= a['x']), (vp, a, b))
                 page.close()
+
+            # Crossing a breakpoint while focus is in the header must wait until focus leaves the header.
+            names = ['chromium'] + (['webkit'] if Path(pw.webkit.executable_path).exists() else [])
+            for name in names:
+                b = browser if name == 'chromium' else getattr(pw, name).launch()
+                page = b.new_page(viewport={'width': 390, 'height': 844})
+                page.set_default_timeout(8000)
+                page.goto(url + '#team=college:9001')
+                page.wait_for_selector('#collegeLeaders button')
+                page.locator('#theme').focus()
+                page.set_viewport_size({'width': 1000, 'height': 800})
+                page.wait_for_timeout(100)
+                seen_in_header = []
+                for _ in range(6):
+                    page.keyboard.press('Tab')
+                    in_bar = page.evaluate("() => document.querySelector('header .bar').contains(document.activeElement)")
+                    if not in_bar:
+                        break
+                    seen_in_header.append(page.evaluate('document.activeElement?.id'))
+                self.assertEqual(seen_in_header, ['siteSearch', 'home', 'compare', 'nba'], name)
+                self.assertFalse(page.evaluate("() => document.querySelector('header .bar').contains(document.activeElement)"), name)
+                # After focus leaves the header, the reorder applies to match the new 1000px layout.
+                self.assertEqual(
+                    page.evaluate("() => [...document.querySelector('header .bar').children].map(e => e.id || e.tagName)"),
+                    ['DIV', 'siteFinder', 'stamp', 'theme', 'NAV'],
+                    name,
+                )
+                page.close()
+                if b is not browser:
+                    b.close()
             browser.close()
 
     def test_sticky_table_header_focus_stays_uncovered(self):
