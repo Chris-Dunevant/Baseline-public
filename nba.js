@@ -206,9 +206,9 @@ function createNBALab(){
       belowMinimum(root,`No ${mode().slice(0,-1)} has ${minimums.join(' and ')} this season.`,'Remove the minimum',()=>{$n('Min').value=$n('Minutes').value=0;render()});return;
     }
     if(!list.length){add(root,'p',mode()==='lineups'&&year()<2008?'No lineup data before 2007–08.':'No results. Try fewer filters.').className='loading';return}
-    const t=add(root,'table'),h=add(add(t,'thead'),'tr');
+    const t=add(root,'table'),h=add(add(t,'thead'),'tr');t.setAttribute('aria-labelledby','nbaCaption');
     headers().forEach((text,i)=>{const k=['name','team',...columns][i],th=add(h,'th');
-      th.setAttribute('aria-sort',sortKey===k?(desc?'descending':'ascending'):'none');
+      th.scope='col';th.setAttribute('aria-sort',sortKey===k?(desc?'descending':'ascending'):'none');
       add(th,'button',text+(sortKey===k?(desc?' ↓':' ↑'):'')).onclick=()=>{desc=k===sortKey?!desc:i>1;sortKey=k;sortRows();root.querySelectorAll('thead button')[i]?.focus({preventScroll:true})}});
     const body=add(t,'tbody');
     const shown=list.slice(offset,offset+pageSize),even=columns.map(k=>evenPlaces(shown.map(r=>get(r,k))));
@@ -277,9 +277,10 @@ function createNBALab(){
       }
     };
   }
-  function grid(root,headers,rows){
+  function grid(root,headers,rows,title){
     const wrap=add(root,'div');wrap.className='scroller';const t=add(wrap,'table'),tr=add(add(t,'thead'),'tr'),body=add(t,'tbody');
-    const words=headers.map((_,i)=>isWords(rows.map(r=>r[i])));headers.forEach((h,i)=>add(tr,'th',h).classList.toggle('text',words[i]));
+    if(title)t.setAttribute('aria-label',title);
+    const words=headers.map((_,i)=>isWords(rows.map(r=>r[i])));headers.forEach((h,i)=>{const th=add(tr,'th',h);th.scope='col';th.classList.toggle('text',words[i])});
     // Rows that start with a metric mix units within a column.
     const even=headers.map((h,i)=>headers[0]==='Metric'?fmt:evenPlaces(rows.map(r=>r[i])));
     rows.forEach(row=>{const tr=add(body,'tr');row.forEach((v,i)=>add(tr,'td',even[i](v)).classList.toggle('text',words[i])) });return body;
@@ -290,7 +291,7 @@ function createNBALab(){
     add(title,'button','Clear').onclick=()=>{pinned=[];compare();$n('Mode').focus({preventScroll:true})};
     const keys=Object.keys(label).filter(k=>pinned.some(r=>r[k]!=null));
     pinned.forEach((r,i)=>{const btn=add(root,'button',`${r.name} · ${seasonLabel(r.season)}  ×`);image(btn,r,!!r.nba_id);btn.onclick=()=>{pinned=pinned.filter(p=>p!==r);compare();(root.querySelectorAll(':scope > button')[Math.min(i,pinned.length-1)]||$n('Mode')).focus({preventScroll:true})}});
-    const body=grid(root,['Metric',...pinned.map(r=>`${r.name} · ${seasonLabel(r.season)}`)],keys.map(k=>[label[k],...pinned.map(r=>r[k])]));
+    const body=grid(root,['Metric',...pinned.map(r=>`${r.name} · ${seasonLabel(r.season)}`)],keys.map(k=>[label[k],...pinned.map(r=>r[k])]),'Compare seasons · values');
     pinned.forEach((r,i)=>{
       if(r.season!==data.home?.year)return;
       const cell=body.parentElement.tHead.rows[0].cells[i+1];cell.replaceChildren();
@@ -371,7 +372,7 @@ function createNBALab(){
       note.textContent=`${units.length} reported units with ≥50 possessions${r.season===active?' through '+release.contextThrough:''}. Green = better, orange = worse relative to the column median. Lower defense is better. Not individual impact.`;
       if(!units.length)return;
       const keys=['off_rating','def_rating','net_rating'];
-      const body=grid(panel,['Unit','Poss',...keys.map(k=>label[k])],units.map(g=>[g.name,g.poss,...keys.map(k=>g[k])]));
+      const body=grid(panel,['Unit','Poss',...keys.map(k=>label[k])],units.map(g=>[g.name,g.poss,...keys.map(k=>g[k])]),'Five-player lineup heatmap');
       if(r.season===data.home?.year)units.forEach((g,i)=>{
         const cell=body.rows[i].cells[0];cell.replaceChildren();members(cell,g.ids,r.season);
       });
@@ -411,7 +412,7 @@ function createNBALab(){
       grid(peers,['Metric','Player','Mean','N'],fields.map(k=>{
         const values=pool.map(p=>p[k]).filter(Number.isFinite);
         return [label[k],r[k],divide(values.reduce((a,b)=>a+b,0),values.length),values.length];
-      }));
+      }),'Compare with qualifying players');
     }
     if(!r.nba_id&&!r.ids&&r.season>=2008)lineupHeatmap(el,r);
     const buttons=add(el,'div');buttons.className='row';buttons.style.marginTop='14px';
@@ -471,7 +472,7 @@ function createNBALab(){
     if(!total){add(root,'p','No linked attempts.');return}
     const rows=[];
     for(const z of ['0–3 ft','4–9 ft','10–15 ft','16+ ft 2','Corner 3','Other 3']){const [m,a]=counts.get(z)||[0,0];rows.push([z,m,a,divide(100*m,a),100*a/total,''])}
-    const body=grid(root,['Range','Made','FGA','FG%','Share %','Mix'],rows);
+    const body=grid(root,['Range','Made','FGA','FG%','Share %','Mix'],rows,'Shot mix');
     rows.forEach((row,i)=>add(body.rows[i].lastChild,'i').style.cssText=`display:block;background:#008675;height:8px;width:${row[4]*1.4}px;border-radius:4px`);
     add(root,'small',`${fmt(total)} linked attempts vs ${fmt(r.fga)} season FGA. Shot-event coverage and locations vary by season. Corner threes estimated from coordinates.`);
   }
@@ -491,7 +492,7 @@ function createNBALab(){
       const chart=add(panel,'div');
       ledgerViews.trend(series,dates.map((_,i)=>String(i+1)),false,chart,'Rolling points per game by appearance');
       for(const [i,s] of series.entries())add(panel,'b',s.name+'  ').style.color=colors[i];
-      grid(panel,['Date','5 GP','10 GP'],dates.map((date,i)=>[date,...series.map(s=>s.points[i][1])]));
+      grid(panel,['Date','5 GP','10 GP'],dates.map((date,i)=>[date,...series.map(s=>s.points[i][1])]),'Rolling scoring · 5 and 10 games');
     }
     panel.ontoggle=show;
     if(expanded){panel.open=true;show()}
@@ -528,7 +529,7 @@ function createNBALab(){
       }
       function summary([key,items]){const n=items.length,avg=f=>{const vs=items.map(([g,a])=>f(g,a)).filter(Number.isFinite);return divide(vs.reduce((sum,v)=>sum+v,0),vs.length)};
         return [key,n,items.filter(([g])=>g[5]>g[6]).length,avg((g,a)=>a?a[4]:g[5]),...(r.nba_id?[avg((g,a)=>a[5]),avg((g,a)=>a[6])]:[]),avg(g=>g[5]-g[6])]}
-      grid(target,['Games','GP','W','PPG',...(r.nba_id?['RPG','APG']:[]),'Team margin'],sides.map(summary));
+      grid(target,['Games','GP','W','PPG',...(r.nba_id?['RPG','APG']:[]),'Team margin'],sides.map(summary),'Games & splits summary');
       if(r.nba_id)rolling(target,subset,expanded);
       else if(!who.value){
         const {count,raw,adjusted}=nbaGamesIndex.schedule(subset,index,r.team);
@@ -537,7 +538,7 @@ function createNBALab(){
       const pts=lines.reduce((s,[g,a])=>s+(a?a[4]:g[5]),0),different=lines.length!==r.games||pts!==r.points;
       const check=add(target,'p',`${different?'Source discrepancy: ':''}${lines.length} logged games vs ${r.games} reported · ${fmt(pts)} logged points vs ${fmt(r.points)} reported. ${different?'Splits use logs; rankings use season totals. ':''}With/without means appeared for the same team in that game, not shared minutes. Venue is the designated side.`);
       if(different)check.style.color='var(--warn)';
-      const body=grid(target,['Date','Team','Opponent','Result',...(r.nba_id?['MIN','PTS','REB','AST','STL','BLK','TO','FG','3P','FT','+/−']:[]),...(who.value?['Split']:[])],subset.map(([g,a])=>[g[2],g[1],(g[4]?'vs ':'@ ')+g[3],`${g[5]>g[6]?'W':'L'} ${g[5]}–${g[6]}`,...(a?[divide(a[3],60),...a.slice(4,10),...[10,12,14].map(i=>a[i]==null||a[i+1]==null?'—':`${a[i]}/${a[i+1]}`),a[16]]:[]),...(who.value?[participation(g)]:[])]));
+      const body=grid(target,['Date','Team','Opponent','Result',...(r.nba_id?['MIN','PTS','REB','AST','STL','BLK','TO','FG','3P','FT','+/−']:[]),...(who.value?['Split']:[])],subset.map(([g,a])=>[g[2],g[1],(g[4]?'vs ':'@ ')+g[3],`${g[5]>g[6]?'W':'L'} ${g[5]}–${g[6]}`,...(a?[divide(a[3],60),...a.slice(4,10),...[10,12,14].map(i=>a[i]==null||a[i+1]==null?'—':`${a[i]}/${a[i+1]}`),a[16]]:[]),...(who.value?[participation(g)]:[])]),'Game log');
       if(r.season===data.home?.year)subset.forEach(([[id,team,,opp]],i)=>{
         const cells=body.rows[i].cells,home=clubHash(team,r.season),away=clubHash(opp,r.season);
         const game=home&&index.games.has(`${id}:${opp}`)&&`${home}&game=${id}`;

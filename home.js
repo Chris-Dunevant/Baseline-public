@@ -275,7 +275,7 @@ function createTeamHome(){
       add(select,'option','This team only').value='';
       for(const [id,{name}] of values)if(id!==code)add(select,'option',name).value=id;
       if(opponents.get(league)!==code)select.value=opponents.get(league)||'';
-      const table=add(panel,'table'),group=peerGroup(label,field,draw);
+      const table=add(panel,'table'),group=peerGroup(label,field,draw);table.setAttribute('aria-label','Compare teams');
       function draw(){
         table.replaceChildren();
         const teams=select.value?[team,values.get(select.value)]:[team];

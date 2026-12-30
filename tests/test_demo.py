@@ -1903,6 +1903,76 @@ class DemoBuildTests(unittest.TestCase):
             self.assertEqual(page.evaluate('getComputedStyle(document.activeElement).outlineColor'), 'rgb(196, 91, 16)')
             browser.close()
 
+    def test_data_tables_have_column_header_scopes_and_names(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest('Playwright not installed')
+        url = (self.site / 'index.html').as_uri()
+        check_js = """() => {
+            const bad = [];
+            for (const t of document.querySelectorAll('table')) {
+                if (t.closest('[hidden]') || !t.offsetParent) continue;
+                const cap = t.querySelector('caption')?.textContent?.trim() || '';
+                const lab = t.getAttribute('aria-label')?.trim() || '';
+                const by = (t.getAttribute('aria-labelledby') || '').split(/\\s+/).filter(Boolean)
+                    .map(id => document.getElementById(id)?.textContent?.trim() || '').join(' ').trim();
+                const name = cap || lab || by;
+                const missingScope = [...t.querySelectorAll('thead th')]
+                    .filter(th => th.getAttribute('scope') !== 'col')
+                    .map(th => th.textContent.trim().slice(0, 20));
+                if (!name || missingScope.length) {
+                    bad.push({parent: t.closest('[id]')?.id || '', name, missingScope});
+                }
+            }
+            return bad;
+        }"""
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            page = browser.new_page(viewport={'width': 1280, 'height': 800})
+            page.set_default_timeout(8000)
+
+            page.goto(url + '#team=college:9001')
+            page.wait_for_selector('#collegeLeaders button')
+            page.click('#peerTable summary')
+            self.assertEqual(page.evaluate(check_js), [], 'college_team')
+            page.locator('#collegeLeaders button').first.click()
+            page.wait_for_selector('#modal[open]')
+            page.click('#filmLog summary')
+            page.wait_for_selector('#filmLog table')
+            self.assertEqual(page.evaluate(check_js), [], 'filmLog')
+            page.keyboard.press('Escape')
+
+            page.goto(url + '#view=compare')
+            page.wait_for_selector('#lines tbody tr')
+            page.click('#playerMatrix summary')
+            self.assertEqual(page.evaluate(check_js), [], 'compare')
+
+            page.goto(url + '#view=nba')
+            page.wait_for_selector('#nbaTable tbody button')
+            self.assertEqual(page.evaluate(check_js), [], 'nba_players')
+            page.locator('#nbaTable tbody button').first.click()
+            page.wait_for_selector('#nbaCard[open]')
+            page.click('#peerStats summary')
+            page.locator('#nbaCard button[data-games]').click()
+            page.wait_for_selector('#nbaGames table')
+            if page.locator('#rolling summary').count():
+                page.click('#rolling summary')
+            self.assertEqual(page.evaluate(check_js), [], 'nba_player_card')
+            page.keyboard.press('Escape')
+
+            page.goto(url + '#view=nba&nbaMode=teams')
+            page.wait_for_selector('#nbaTable tbody button')
+            page.locator('#nbaTable tbody button').first.click()
+            page.wait_for_selector('#nbaCard[open]')
+            page.click('#unitHeat summary')
+            page.wait_for_selector('#unitHeat table')
+            self.assertEqual(page.evaluate(check_js), [], 'nba_team_card')
+            page.locator('#nbaCard button', has_text='Compare season').click()
+            page.wait_for_selector('#nbaPins:not([hidden])')
+            self.assertEqual(page.evaluate(check_js), [], 'nba_pins')
+            browser.close()
+
     def test_demo_saved_notice_omits_hidden_scouting_items(self):
         try:
             from playwright.sync_api import sync_playwright

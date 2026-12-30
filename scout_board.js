@@ -133,8 +133,8 @@ function createScoutBoard(){
     if(!selected.length){table.textContent='Open a player in the table to shortlist their season.';return}
     const metrics={Pos:'position',GP:'gp',MPG:'mpg',PPG:'ppg',APG:'apg','AST/TO':'ast_to','3PA/G':'tpa_g','FTA/G':'fta_g','Usage %':'usage_pct','TS %':'ts_pct','Last 5 PPG':'last5','Prior ≤10 PPG':'prior10','Checked GP':'clean_gp'};
     if(selected.length>=2&&$year()===release.year)scoringForm(table,selected);
-    const grid=add(table,'table'),head=add(add(grid,'thead'),'tr');
-    for(const title of ['Player','School',...Object.keys(metrics),'List'])add(head,'th',title);
+    const grid=add(table,'table'),head=add(add(grid,'thead'),'tr');grid.setAttribute('aria-label','Shortlist comparison');
+    for(const title of ['Player','School',...Object.keys(metrics),'List'])add(head,'th',title).scope='col';
     const body=add(grid,'tbody'),stats=Object.values(metrics),even=stats.map(f=>evenPlaces(selected.map(r=>r[SC[f]])));
     for(const r of selected){
       const row=add(body,'tr');playerName(add(row,'td'),r);evidenceLink(add(row,'td'),r[SC.school],schoolHash(r));
@@ -324,8 +324,8 @@ function createScoutBoard(){
         editGames(rows);
         holder.replaceChildren();
         status.textContent=`${marked.size} queued · ${rows.length} positive-minute appearances`;
-        const t=add(holder,'table'),head=add(add(t,'thead'),'tr');
-        for(const title of ['Queue','Date','Opponent','MIN','PTS','REB','AST','TO'])add(head,'th',title);
+        const t=add(holder,'table'),head=add(add(t,'thead'),'tr');t.setAttribute('aria-label','Game log & film queue');
+        for(const title of ['Queue','Date','Opponent','MIN','PTS','REB','AST','TO'])add(head,'th',title).scope='col';
         const body=add(t,'tbody');
         for(const [gid,day,opp,...stats] of rows){
           const row=add(body,'tr'),input=add(add(row,'td'),'input');

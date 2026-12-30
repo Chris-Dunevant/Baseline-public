@@ -47,7 +47,7 @@ function table({head,rows,sort,dir,page,tab,preset},onSort){
  const root=$('lines'),season=tab===1?SC.season:head.indexOf('Season');root.replaceChildren();$('count').textContent=`${fmt(rows.length)} rows`;$('pages').hidden=rows.length<=30;$('export').disabled=!rows.length;
  if(!rows.length){add(root,'p','No results. Try another player, season or filter.');return}
  const shown=rows.slice(page*30,page*30+30),words=columns.map(i=>isWords(shown.map(r=>r[i])));
- const t=add(root,'table'),tr=add(add(t,'thead'),'tr');columns.forEach((i,n)=>{const h=titles[i]??head[i];let th=add(tr,'th');th.classList.toggle('text',words[n]);th.setAttribute('aria-sort',sort!==i?'none':dir===1?'ascending':'descending');add(th,'button',h+(i===sort?(dir===1?' ↑':' ↓'):'')).onclick=()=>{onSort(i);root.querySelectorAll('thead button')[columns.indexOf(i)]?.focus({preventScroll:true})}});
+ const t=add(root,'table'),tr=add(add(t,'thead'),'tr');t.setAttribute('aria-labelledby','title');columns.forEach((i,n)=>{const h=titles[i]??head[i];let th=add(tr,'th');th.scope='col';th.classList.toggle('text',words[n]);th.setAttribute('aria-sort',sort!==i?'none':dir===1?'ascending':'descending');add(th,'button',h+(i===sort?(dir===1?' ↑':' ↓'):'')).onclick=()=>{onSort(i);root.querySelectorAll('thead button')[columns.indexOf(i)]?.focus({preventScroll:true})}});
  const body=add(t,'tbody'),even=columns.map(i=>evenPlaces(shown.map(r=>r[i])));for(const r of shown){
   const line=add(body,'tr');columns.forEach((i,n)=>{
    const td=add(line,'td');td.classList.toggle('text',words[n]);

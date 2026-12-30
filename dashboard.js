@@ -390,7 +390,7 @@ function playerMatrix(lists){
     result.replaceChildren();
     if(picker.disabled){add(result,'p','No shared single-record season at this level and minimum GP.');return}
     const rows=groups.get(picker.value).map(m=>m[0]);
-    const table=add(result,'table'),title=table.createTHead().insertRow();
+    const table=add(result,'table'),title=table.createTHead().insertRow();table.setAttribute('aria-label','Side-by-side player stats');
     add(title,'th','Metric').scope='col';
     for(const [id,name] of rows){
       const cell=add(title,'th');cell.scope='col';careerButton(cell,id,name);
