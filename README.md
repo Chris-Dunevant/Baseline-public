@@ -46,12 +46,9 @@ Choices that shaped it:
 
 **[Open the live demo](https://chris-dunevant.github.io/Baseline-public/)**. Every team, player and game in it is invented.
 
-To build it yourself, no source database is needed:
+To build it yourself, no source database or third-party packages are needed (Python 3.11+):
 
 ```sh
-python3 -m venv .venv
-. .venv/bin/activate
-pip install -r requirements.txt
 python demo.py
 python -m http.server 9100 --bind 127.0.0.1 --directory demo-site
 ```
@@ -60,7 +57,7 @@ Open `http://127.0.0.1:9100/` for the team page (with "What changed?"), player c
 
 ## Run the tests
 
-You need Python 3.11 or newer.
+You need Python 3.11 or newer. `requirements.txt` is needed for the full pipeline and test suite (`duckdb`, `pillow`, `playwright`, `tzdata`), not for building the demo itself.
 
 ```sh
 python3 -m venv .venv

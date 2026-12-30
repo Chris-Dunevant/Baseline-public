@@ -4,8 +4,6 @@ from itertools import groupby
 import hashlib
 import json
 
-import current
-
 
 PLAYER = """athlete_id, athlete_display_name, round(minutes*60)::integer, points, rebounds,
     assists, steals, blocks, turnovers, field_goals_made, field_goals_attempted,
@@ -40,6 +38,7 @@ def periods(team):
 
 def _enrich(lab, year, sides, players):
     """Use only pinned source rows for matching finals. Never infer DNP from minutes."""
+    import current
     pins = json.loads(current.PINS.read_bytes())
 
     def checked(name):
@@ -184,6 +183,7 @@ def attach(lab, year, teams):
             raise ValueError(f'Duplicate player: {key}/{line[0]}')
         players[key, line[0]] = line
 
+    import current
     if year == current.SEASON:
         _enrich(lab, year, sides, players)
     for (key, pid), line in players.items():

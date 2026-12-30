@@ -2335,6 +2335,42 @@ class DemoBuildTests(unittest.TestCase):
         self.assertIn('`research.py`', rows['Analytics tables and exports (DuckDB)'])
         self.assertIn('`team_home.py`', rows['Page assembly and data bundles'])
 
+    def test_demo_builds_without_third_party_packages_and_readme_explains_requirements(self):
+        import subprocess
+        import sys
+
+        repo = Path(__file__).resolve().parent.parent
+        readme = (repo / 'README.md').read_text(encoding='utf8')
+        demo_section = readme.split('## Try the demo', 1)[1].split('\n## ', 1)[0]
+        test_section = readme.split('## Run the tests', 1)[1].split('\n## ', 1)[0]
+        self.assertNotIn('requirements.txt', demo_section)
+        self.assertIn('requirements.txt', test_section)
+        self.assertIn('not for building the demo', test_section)
+
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'site'
+            script = (
+                'import importlib.abc, pathlib, sys\n'
+                'BLOCKED = {"duckdb", "PIL", "playwright", "tzdata"}\n'
+                'class Blocker(importlib.abc.MetaPathFinder):\n'
+                '    def find_spec(self, fullname, path, target=None):\n'
+                '        if fullname.split(".")[0] in BLOCKED:\n'
+                '            raise ModuleNotFoundError(fullname)\n'
+                '        return None\n'
+                'sys.meta_path.insert(0, Blocker())\n'
+                'import demo\n'
+                f'demo.build(pathlib.Path({str(out)!r}))\n'
+            )
+            result = subprocess.run(
+                [sys.executable, '-c', script],
+                cwd=repo,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue((out / 'index.html').is_file())
+            self.assertTrue((out / 'release.json').is_file())
+
 
 if __name__ == '__main__':
     unittest.main()
