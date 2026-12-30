@@ -1709,6 +1709,36 @@ class DemoBuildTests(unittest.TestCase):
             self.assertEqual(restored.inner_text(), 'Game log')
             browser.close()
 
+    def test_header_tab_order_matches_visual_order(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest('Playwright not installed')
+        url = (self.site / 'index.html').as_uri()
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            for vp, expected_ids in (
+                ({'width': 390, 'height': 844}, ['theme', 'siteSearch', 'home', 'compare', 'nba']),
+                ({'width': 1280, 'height': 800}, ['siteSearch', 'theme', 'home', 'compare', 'nba']),
+                ({'width': 1440, 'height': 900}, ['home', 'compare', 'nba', 'siteSearch', 'theme']),
+            ):
+                page = browser.new_page(viewport=vp)
+                page.set_default_timeout(8000)
+                page.goto(url + '#team=college:9001')
+                page.wait_for_selector('#collegeLeaders button')
+                seen = []
+                for _ in range(len(expected_ids)):
+                    page.keyboard.press('Tab')
+                    seen.append(page.evaluate("""() => {
+                        const el = document.activeElement, r = el.getBoundingClientRect();
+                        return {id: el.id, x: Math.round(r.left), y: Math.round(r.top)};
+                    }"""))
+                self.assertEqual([s['id'] for s in seen], expected_ids, vp)
+                for a, b in zip(seen, seen[1:]):
+                    self.assertTrue(b['y'] > a['y'] + 4 or (abs(b['y'] - a['y']) <= 4 and b['x'] >= a['x']), (vp, a, b))
+                page.close()
+            browser.close()
+
     def test_demo_saved_notice_omits_hidden_scouting_items(self):
         try:
             from playwright.sync_api import sync_playwright

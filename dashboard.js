@@ -822,6 +822,28 @@ $('clearSaved').onclick=()=>{
   try{window.history.replaceState({...historyState(),cleared:true},'')}catch{}
   location.reload();
 };
+// Keep header DOM order aligned with CSS breakpoint rows so Tab follows visual order.
+(()=>{
+  const bar=document.querySelector('header .bar');
+  const brand=bar?.querySelector('.brand'),nav=bar?.querySelector('nav');
+  const finder=$('siteFinder'),stamp=$('stamp'),theme=$('theme');
+  if(!bar||!brand||!nav||!finder||!stamp||!theme)return;
+  const medium=matchMedia('(max-width:1400px)'),narrow=matchMedia('(max-width:740px)');
+  const apply=()=>{
+    const order=narrow.matches?[brand,stamp,theme,finder,nav]
+      :medium.matches?[brand,finder,stamp,theme,nav]
+      :[brand,nav,finder,stamp,theme];
+    if(order.every((el,i)=>bar.children[i]===el))return;
+    if(bar.contains(document.activeElement)){
+      bar.addEventListener('focusout',()=>{if(!bar.contains(document.activeElement))apply()},{once:true});
+      return;
+    }
+    bar.append(...order);
+  };
+  apply();
+  medium.addEventListener('change',apply);
+  narrow.addEventListener('change',apply);
+})();
 restoreView();
 const clearedState=historyState();
 if(clearedState?.cleared){
