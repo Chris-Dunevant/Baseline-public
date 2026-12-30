@@ -61,7 +61,7 @@ function search(){const q=fold($('search').value.trim()),hits=$('hits');hits.rep
  const btn=add(hits,'button',`${name}${then?` (also ${then})`:''} · ${id} · ${list[0][4]}`);btn.onclick=()=>{if(ids.length>=3)ids.shift();ids.push(id);$('search').value='';search();render();$('search').focus({preventScroll:true})};if(hits.children.length===7)break}}
  if(!hits.children.length)add(hits,'p','No matches outside selection')}
 
-function summary(title,items){const box=$('summary');box.replaceChildren();add(box,'div',title).className='eyebrow';const max=Math.max(1,...items.map(a=>Math.abs(a[1]||0)));
+function summary(title,items){const box=$('summary');box.replaceChildren();const label=add(box,'div',title);label.className='eyebrow';label.id='summaryTitle';box.setAttribute('aria-labelledby','summaryTitle');const max=Math.max(1,...items.map(a=>Math.abs(a[1]||0)));
  for(const [i,[label,value,sub,row]] of items.entries()){
    const group=add(box,'div'),line=add(group,'div'),name=add(line,'b'),note=add(group,'small');
    line.className='stat';add(line,'strong',fmt(value));

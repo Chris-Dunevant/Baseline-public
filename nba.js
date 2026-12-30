@@ -226,7 +226,7 @@ function createNBALab(){
   }
   function leaders(){
     const root=$n('Ranks');root.replaceChildren();const k=label[sortKey]?sortKey:columns[0];
-    add(root,'div',`${label[k]}  /  ${desc||k!==sortKey?'Highest':'Lowest'}${val('Show')==='pct'?' percentile':''}`).className='eyebrow';
+    const title=add(root,'div',`${label[k]}  /  ${desc||k!==sortKey?'Highest':'Lowest'}${val('Show')==='pct'?' percentile':''}`);title.className='eyebrow';title.id='nbaRanksTitle';root.setAttribute('aria-labelledby','nbaRanksTitle');
     const ranked=list.filter(r=>get(r,k)!=null);if(k!==sortKey)ranked.sort((a,b)=>get(b,k)-get(a,k));
     const top=ranked.slice(0,ranksLimit()),even=evenPlaces(top.map(r=>get(r,k)));
     for(const r of top){const btn=add(root,'button',r.name);image(btn,r,!!r.nba_id);add(btn,'b',even(get(r,k)));btn.onclick=()=>card(r)}

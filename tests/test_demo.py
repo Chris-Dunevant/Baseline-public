@@ -1864,6 +1864,45 @@ class DemoBuildTests(unittest.TestCase):
             self.assertEqual(page.locator('#hits button').count(), 0)
             browser.close()
 
+    def test_landmarks_include_contentinfo_and_named_asides(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest('Playwright not installed')
+        url = (self.site / 'index.html').as_uri()
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            page = browser.new_page(viewport={'width': 1280, 'height': 800}, color_scheme='light')
+            page.set_default_timeout(8000)
+            cdp = page.context.new_cdp_session(page)
+            for h, wait_sel, expect_aside in (
+                ('#team=college:9001', '#collegeLeaders button', False),
+                ('#view=compare', '#lines tbody tr', True),
+                ('#view=nba', '#nbaTable tbody button', True),
+            ):
+                page.goto(url + h)
+                page.wait_for_selector(wait_sel)
+                nodes = cdp.send('Accessibility.getFullAXTree')['nodes']
+                roles = [(n.get('role', {}).get('value'), n.get('name', {}).get('value', ''))
+                         for n in nodes if not n.get('ignored')]
+                self.assertTrue(any(r == 'contentinfo' for r, _ in roles), (h, 'missing contentinfo'))
+                if expect_aside:
+                    asides = [name for r, name in roles if r == 'complementary']
+                    self.assertTrue(asides and all(asides), (h, 'unnamed complementary', asides))
+            # Consistent light-mode focus outline inside footer and outside-<main> dialogs.
+            page.goto(url + '#team=college:9001')
+            page.wait_for_selector('#collegeLeaders button')
+            page.locator('#collegeLeaders button').first.click()
+            page.wait_for_selector('#modal[open]')
+            page.keyboard.press('Tab')
+            self.assertEqual(page.evaluate('getComputedStyle(document.activeElement).outlineColor'), 'rgb(196, 91, 16)')
+            page.keyboard.press('Escape')
+            page.locator('#feedback').focus()
+            page.keyboard.press('Shift+Tab')
+            page.keyboard.press('Tab')
+            self.assertEqual(page.evaluate('getComputedStyle(document.activeElement).outlineColor'), 'rgb(196, 91, 16)')
+            browser.close()
+
     def test_demo_saved_notice_omits_hidden_scouting_items(self):
         try:
             from playwright.sync_api import sync_playwright
