@@ -1666,6 +1666,49 @@ class DemoBuildTests(unittest.TestCase):
                 self.assertEqual(page.evaluate("document.activeElement?.getAttribute('href')"), '#team=college:9001', name)
                 browser.close()
 
+    def test_college_profile_game_log_retry_updates_accessible_name(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest('Playwright not installed')
+        url = (self.site / 'index.html').as_uri()
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            page = browser.new_page(viewport={'width': 1280, 'height': 800})
+            page.set_default_timeout(8000)
+            page.goto(url + '#team=college:9002')
+            page.wait_for_selector('#collegeLeaders button')
+            page.evaluate("""() => {
+                window._failProgram = true;
+                const src = Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype, 'src');
+                Object.defineProperty(HTMLScriptElement.prototype, 'src', {...src,
+                    set(v) { src.set.call(this, window._failProgram && /program-9001\\.js/.test(v) ? 'missing-program.js' : v); }});
+            }""")
+            page.fill('#siteSearch', 'Caleb Beckett')
+            page.wait_for_selector('#siteHit0')
+            page.click('#siteHit0')
+            page.wait_for_selector('#profile[open]')
+
+            game_log = page.locator('#profile button.seasonAction', has_text='Game log')
+            self.assertEqual(game_log.count(), 1)
+            game_log.click()
+            page.wait_for_function(
+                "() => document.querySelector('#profile button.seasonAction')?.textContent === 'Game log · Retry'"
+            )
+            retry_btn = page.get_by_role('button', name=re.compile(r'^Game log · Retry:'))
+            self.assertEqual(retry_btn.count(), 1)
+            self.assertEqual(retry_btn.inner_text(), 'Game log · Retry')
+
+            page.evaluate('window._failProgram = false')
+            retry_btn.click()
+            page.wait_for_selector('#modal[open] #filmLog[open] tbody tr')
+            page.locator('#modal button', has_text='Close').click()
+            page.wait_for_function("() => !document.querySelector('#modal').open")
+            restored = page.get_by_role('button', name=re.compile(r'^Game log:'))
+            self.assertEqual(restored.count(), 1)
+            self.assertEqual(restored.inner_text(), 'Game log')
+            browser.close()
+
     def test_demo_saved_notice_omits_hidden_scouting_items(self):
         try:
             from playwright.sync_api import sync_playwright

@@ -459,9 +459,11 @@ function profile(id,direct=false){
     if(level==='College'&&homePage){
       const tid=collegeId(year,team),aids=tid?pageLinks.athleteIds(id,year):[];
       if(aids.length){
-        const button=add(item,'button','Game log');
+        const suffix=`${names(id)[0]} · ${seasonLabel(year)}`;
+        const button=add(item,'button','');
+        const setLabel=label=>{button.textContent=label;button.setAttribute('aria-label',`${label}: ${suffix}`)};
         button.className='seasonAction';
-        button.setAttribute('aria-label',`Game log: ${names(id)[0]} · ${seasonLabel(year)}`);
+        setLabel('Game log');
         button.onclick=async()=>{
           button.disabled=true;
           try{
@@ -469,10 +471,11 @@ function profile(id,direct=false){
             if(!button.isConnected||!$('profile').open)return;
             if(!refocus(button))return;
             const matches=(school.roster||[]).filter(r=>aids.includes(r[SC.athlete_id]));
-            if(matches.length!==1){button.textContent='Game log unavailable';return}
+            if(matches.length!==1){setLabel('Game log unavailable');return}
+            setLabel('Game log');
             detail(matches[0]);
             const log=$('filmLog');if(log)log.open=true;
-          }catch{if(button.isConnected)button.textContent='Game log · Retry'}
+          }catch{if(button.isConnected)setLabel('Game log · Retry')}
           finally{button.disabled=false}
         };
       }
