@@ -1,0 +1,32 @@
+<div id="teamHome" hidden>
+  <p id="teamWarning" role="status"></p>
+  <div class="teamPicker">
+    <div role="group" aria-label="League"><button id="homeSchool" aria-pressed="true">College</button><button id="homePro" aria-pressed="false">NBA</button></div>
+    <select id="homeCollege" aria-label="College team"></select>
+    <select id="homeNBA" aria-label="NBA team" hidden></select>
+    <span id="homeConf"></span>
+    <button id="jumpChange">What changed? ↓</button>
+  </div>
+  <div id="teamShare" hidden><input id="teamLink" readonly aria-label="Latest team view"><span id="shareNote" role="status"></span></div>
+  <details id="teamFinder">
+    <summary>Find a team · Favorites &amp; recent</summary>
+    <label>College or NBA team<input type="search" id="teamQuery" placeholder="Name, initials or NBA code" autocomplete="off"></label>
+    <div id="teamResults" aria-live="polite"></div>
+    <button id="favoriteTeam" aria-pressed="false"></button>
+    <div id="teamFavorites"></div><div id="teamRecent"></div>
+  </details>
+  <details id="customizeTeam" hidden>
+    <summary>Customize dashboard</summary>
+    <small>Drag cards or use arrows. Duplicate copies the preview. Export saves the selected layout, not team data. Import adds a layout for this league using the latest data. Shared team links omit layouts.</small>
+    <div class="row"><label>Layout<select id="teamLayouts"></select></label><label>Save as<input id="layoutName" maxlength="40" placeholder="Layout name"></label></div>
+    <div id="layoutCards"></div>
+    <div class="row"><button id="duplicateLayout">Duplicate</button>
+      <button id="exportLayout">Export JSON</button><button id="importLayout">Import JSON</button>
+      <input type="file" id="layoutFile" accept=".json,application/json" aria-label="Layout JSON" hidden>
+    </div>
+    <div class="row"><button id="saveLayout">Save layout</button><button id="resetLayout">Reset</button><button id="deleteLayout">Delete selected layout</button><span id="layoutStatus" role="status"></span></div>
+  </details>
+  <div id="teamLinks" role="group" aria-label="Follow this team" hidden></div>
+  <p id="teamStatus" role="status"></p>
+  <div id="teamContent"></div>
+</div>

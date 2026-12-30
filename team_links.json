@@ -1,0 +1,155 @@
+{
+ "missing": [],
+ "teams": {
+  "ATL": [
+   {"kind": "instagram", "label": "Instagram", "url": "https://www.instagram.com/atlhawks/", "checked": "2026-12-29", "how": "Linked from the club's own page https://www.nba.com/hawks/. Instagram names the account \"Atlanta Hawks (@atlhawks)\"."},
+   {"kind": "reddit", "label": "Subreddit", "url": "https://www.reddit.com/r/AtlantaHawks/", "checked": "2026-12-29", "how": "Not opened by script (Reddit blocks scripts). Search: atlanta.com \"Atlanta Hawks Reddit Guide\" names r/AtlantaHawks."},
+   {"kind": "publication", "label": "Peachtree Hoops", "url": "https://www.peachtreehoops.com/", "checked": "2026-12-29", "how": "Opened by script (HTTP 200); page title \"Peachtree Hoops\"; description names the Hawks; newest feed post 2026-12-28."}
+  ],
+  "BKN": [
+   {"kind": "instagram", "label": "Instagram", "url": "https://www.instagram.com/brooklynnets/", "checked": "2026-12-29", "how": "Linked from the club's own page https://www.nba.com/nets/roster. Instagram names the account \"Brooklyn Nets (@brooklynnets)\"."},
+   {"kind": "reddit", "label": "Subreddit", "url": "https://www.reddit.com/r/GoNets/", "checked": "2026-12-29", "how": "Not opened by script (Reddit blocks scripts). Search: \"Reddit's home for Brooklyn Nets news\"."},
+   {"kind": "publication", "label": "NetsDaily", "url": "https://www.netsdaily.com/", "checked": "2026-12-29", "how": "Opened by script (HTTP 200); page title \"NetsDaily\"; newest feed post 2026-12-29."}
+  ],
+  "BOS": [
+   {"kind": "instagram", "label": "Instagram", "url": "https://www.instagram.com/celtics/", "checked": "2026-12-29", "how": "Linked from the club's own page https://www.nba.com/celtics/. Instagram names the account \"Boston Celtics (@celtics)\"."},
+   {"kind": "reddit", "label": "Subreddit", "url": "https://www.reddit.com/r/bostonceltics/", "checked": "2026-12-29", "how": "Not opened by script (Reddit blocks scripts). Search: \"Subreddit for the Boston Celtics\"."},
+   {"kind": "publication", "label": "CelticsBlog", "url": "https://www.celticsblog.com/", "checked": "2026-12-29", "how": "Opened by script (HTTP 200); page title \"CelticsBlog\"; newest feed post 2026-12-29."}
+  ],
+  "CHA": [
+   {"kind": "instagram", "label": "Instagram", "url": "https://www.instagram.com/hornets/", "checked": "2026-12-29", "how": "Linked from the club's own page https://www.nba.com/hornets/. Instagram names the account \"Charlotte Hornets (@hornets)\"."},
+   {"kind": "reddit", "label": "Subreddit", "url": "https://www.reddit.com/r/CharlotteHornets/", "checked": "2026-12-29", "how": "Not opened by script (Reddit blocks scripts). Search: \"Subreddit for fans of the Charlotte Hornets\"."},
+   {"kind": "publication", "label": "At The Hive", "url": "https://atthehive.com/", "checked": "2026-12-29", "how": "Opened by script (HTTP 200); page title \"Home - At The Hive\"; page text names the Hornets 41 times; newest feed post 2026-12-29."}
+  ],
+  "CHI": [
+   {"kind": "instagram", "label": "Instagram", "url": "https://www.instagram.com/chicagobulls/", "checked": "2026-12-29", "how": "Linked from the club's own page https://www.nba.com/bulls/. Instagram names the account \"Chicago Bulls (@chicagobulls)\"."},
+   {"kind": "reddit", "label": "Subreddit", "url": "https://www.reddit.com/r/chicagobulls/", "checked": "2026-12-29", "how": "Not opened by script (Reddit blocks scripts). Search: result titled \"Chicago Bulls\"."},
+   {"kind": "publication", "label": "BlogABull", "url": "https://www.blogabull.com/", "checked": "2026-12-29", "how": "Opened by script (HTTP 200); page title \"BlogABull.com | your friendly BullsBlogger | Substack\"; newest feed post 2026-12-26."}
+  ],
+  "CLE": [
+   {"kind": "instagram", "label": "Instagram", "url": "https://www.instagram.com/cavs/", "checked": "2026-12-29", "how": "Linked from the club's own page https://www.nba.com/cavaliers/. Instagram names the account \"Cleveland Cavaliers (@cavs)\"."},
+   {"kind": "reddit", "label": "Subreddit", "url": "https://www.reddit.com/r/clevelandcavs/", "checked": "2026-12-29", "how": "Not opened by script (Reddit blocks scripts). Search: \"Home of the 2016 NBA Champion Cleveland Cavaliers\"."},
+   {"kind": "publication", "label": "Fear The Sword", "url": "https://www.fearthesword.com/", "checked": "2026-12-29", "how": "Opened by script (HTTP 200); page title \"Fear The Sword\"; description names the Cavaliers; newest feed post 2026-12-29."}
+  ],
+  "DAL": [
+   {"kind": "instagram", "label": "Instagram", "url": "https://www.instagram.com/dallasmavs/", "checked": "2026-12-29", "how": "Linked from the club's own page https://www.nba.com/mavs/. Instagram names the account \"Dallas Mavericks (@dallasmavs)\"."},
+   {"kind": "reddit", "label": "Subreddit", "url": "https://www.reddit.com/r/Mavericks/", "checked": "2026-12-29", "how": "Not opened by script (Reddit blocks scripts). Search: result for r/Mavericks lists Dallas Mavericks game threads."},
+   {"kind": "publication", "label": "Mavs Moneyball", "url": "https://www.mavsmoneyball.com/", "checked": "2026-12-29", "how": "Opened by script (HTTP 200); page title \"Mavs Moneyball\"; description names the Mavericks; newest feed post 2026-12-29."}
+  ],
+  "DEN": [
+   {"kind": "instagram", "label": "Instagram", "url": "https://www.instagram.com/nuggets/", "checked": "2026-12-29", "how": "Linked from the club's own page https://www.nba.com/nuggets/. Instagram names the account \"Denver Nuggets (@nuggets)\"."},
+   {"kind": "reddit", "label": "Subreddit", "url": "https://www.reddit.com/r/denvernuggets/", "checked": "2026-12-29", "how": "Not opened by script (Reddit blocks scripts). Search: \"The #1 Denver Nuggets Community\" (third-party directory)."},
+   {"kind": "publication", "label": "Denver Stiffs", "url": "https://www.denverstiffs.com/", "checked": "2026-12-29", "how": "Opened by script (HTTP 200); page title \"Home - Denver Stiffs\"; description names the Nuggets; newest feed post 2026-12-29."}
+  ],
+  "DET": [
+   {"kind": "instagram", "label": "Instagram", "url": "https://www.instagram.com/detroitpistons/", "checked": "2026-12-29", "how": "Linked from the club's own page https://www.nba.com/pistons/. Instagram names the account \"Detroit Pistons (@detroitpistons)\"."},
+   {"kind": "reddit", "label": "Subreddit", "url": "https://www.reddit.com/r/DetroitPistons/", "checked": "2026-12-29", "how": "Not opened by script (Reddit blocks scripts). Search: \"Home of the 3x NBA Champions - The Detroit Pistons\"."},
+   {"kind": "publication", "label": "Detroit Bad Boys", "url": "https://www.detroitbadboys.com/", "checked": "2026-12-29", "how": "Opened by script (HTTP 200); page title \"Detroit Bad Boys\"; description names the Pistons; newest feed post 2026-12-28."}
+  ],
+  "GSW": [
+   {"kind": "instagram", "label": "Instagram", "url": "https://www.instagram.com/warriors/", "checked": "2026-12-29", "how": "Linked from the club's own page https://www.nba.com/warriors/contact. Instagram names the account \"Golden State Warriors (@warriors)\"."},
+   {"kind": "reddit", "label": "Subreddit", "url": "https://www.reddit.com/r/warriors/", "checked": "2026-12-29", "how": "Not opened by script (Reddit blocks scripts). Search: \"For all things Golden State Warriors\" (third-party directory)."},
+   {"kind": "publication", "label": "Golden State of Mind", "url": "https://www.goldenstateofmind.com/", "checked": "2026-12-29", "how": "Opened by script (HTTP 200); page title \"Golden State Of Mind\"; description names the Warriors; newest feed post 2026-12-29."}
+  ],
+  "HOU": [
+   {"kind": "instagram", "label": "Instagram", "url": "https://www.instagram.com/houstonrockets/", "checked": "2026-12-29", "how": "Linked from the club's own page https://www.nba.com/rockets/news. Instagram names the account \"Houston Rockets (@houstonrockets)\"."},
+   {"kind": "reddit", "label": "Subreddit", "url": "https://www.reddit.com/r/rockets/", "checked": "2026-12-29", "how": "Not opened by script (Reddit blocks scripts). Search: result for r/rockets shows a Houston Rockets game thread."},
+   {"kind": "publication", "label": "The Dream Shake", "url": "https://www.thedreamshake.com/", "checked": "2026-12-29", "how": "Opened by script (HTTP 200); page title \"The Dream Shake\"; description names the Rockets; newest feed post 2026-12-29."}
+  ],
+  "IND": [
+   {"kind": "instagram", "label": "Instagram", "url": "https://www.instagram.com/pacers/", "checked": "2026-12-29", "how": "Linked from the club's own page https://www.nba.com/pacers/contact-us. Instagram names the account \"Indiana Pacers (@pacers)\"."},
+   {"kind": "reddit", "label": "Subreddit", "url": "https://www.reddit.com/r/pacers/", "checked": "2026-12-29", "how": "Not opened by script (Reddit blocks scripts). Search: \"The Indiana Pacers Subreddit\"."},
+   {"kind": "publication", "label": "Indy Cornrows", "url": "https://www.indycornrows.com/", "checked": "2026-12-29", "how": "Opened by script (HTTP 200); page title \"Indy Cornrows with Tom Lewis | Substack\"; description names the Pacers; newest feed post 2026-12-29."}
+  ],
+  "LAC": [
+   {"kind": "instagram", "label": "Instagram", "url": "https://www.instagram.com/laclippers/", "checked": "2026-12-29", "how": "Linked from the club's own page https://www.nba.com/clippers/. Instagram names the account \"LA Clippers (@laclippers)\"."},
+   {"kind": "reddit", "label": "Subreddit", "url": "https://www.reddit.com/r/LAClippers/", "checked": "2026-12-29", "how": "Not opened by script (Reddit blocks scripts). Search: result titled r/LAClippers, \"LA Clippers\"."},
+   {"kind": "publication", "label": "Clips Nation", "url": "https://www.clipsnation.com/", "checked": "2026-12-29", "how": "Opened by script (HTTP 200); page title \"Clips Nation\"; description names the Clippers; newest date on the page 2026-12-29."}
+  ],
+  "LAL": [
+   {"kind": "instagram", "label": "Instagram", "url": "https://www.instagram.com/lakers/", "checked": "2026-12-29", "how": "Linked from the club's own page https://www.nba.com/lakers/. Instagram names the account \"Los Angeles Lakers (@lakers)\"."},
+   {"kind": "reddit", "label": "Subreddit", "url": "https://www.reddit.com/r/lakers/", "checked": "2026-12-29", "how": "Not opened by script (Reddit blocks scripts). Search: \"The home of the Los Angeles Lakers\"."},
+   {"kind": "publication", "label": "Silver Screen and Roll", "url": "https://www.silverscreenandroll.com/", "checked": "2026-12-29", "how": "Opened by script (HTTP 200); page title \"Silver Screen and Roll\"; description names the Lakers; newest feed post 2026-12-29."}
+  ],
+  "MEM": [
+   {"kind": "instagram", "label": "Instagram", "url": "https://www.instagram.com/memgrizz/", "checked": "2026-12-29", "how": "Linked from the club's own page https://www.nba.com/grizzlies/. Instagram names the account \"Memphis Grizzlies (@memgrizz)\"."},
+   {"kind": "reddit", "label": "Subreddit", "url": "https://www.reddit.com/r/memphisgrizzlies/", "checked": "2026-12-29", "how": "Not opened by script (Reddit blocks scripts). Search: result shows Memphis Grizzlies game threads."},
+   {"kind": "publication", "label": "Beale Street Bears", "url": "https://bealestreetbears.com/", "checked": "2026-12-29", "how": "Opened by script (HTTP 200); page title \"Memphis Grizzlies news, rumors & fan Community - Beale Stree\"; newest feed post 2026-12-28."}
+  ],
+  "MIA": [
+   {"kind": "instagram", "label": "Instagram", "url": "https://www.instagram.com/miamiheat/", "checked": "2026-12-29", "how": "Linked from the club's own page https://www.nba.com/heat/. Instagram names the account \"Miami HEAT (@miamiheat)\"."},
+   {"kind": "reddit", "label": "Subreddit", "url": "https://www.reddit.com/r/heat/", "checked": "2026-12-29", "how": "Not opened by script (Reddit blocks scripts). Search: result titled \"Reddit Miami Heat\"."},
+   {"kind": "publication", "label": "Hot Hot Hoops", "url": "https://hothothoops.com/", "checked": "2026-12-29", "how": "Opened by script (HTTP 200); page title \"Home - Hot Hot Hoops - Miami HEAT NBA Blog\"; page text names the Heat 41 times; newest feed post 2026-12-29."}
+  ],
+  "MIL": [
+   {"kind": "instagram", "label": "Instagram", "url": "https://www.instagram.com/bucks/", "checked": "2026-12-29", "how": "Linked from the club's own page https://www.nba.com/bucks/roster. Instagram names the account \"Milwaukee Bucks (@bucks)\"."},
+   {"kind": "reddit", "label": "Subreddit", "url": "https://www.reddit.com/r/MkeBucks/", "checked": "2026-12-29", "how": "Not opened by script (Reddit blocks scripts). Search: \"fans of the Milwaukee Bucks\" (third-party directory)."},
+   {"kind": "publication", "label": "Brew Hoop", "url": "https://www.brewhoop.com/", "checked": "2026-12-29", "how": "Opened by script (HTTP 200); page title \"Brew Hoop\"; description names the Bucks; newest feed post 2026-12-29."}
+  ],
+  "MIN": [
+   {"kind": "instagram", "label": "Instagram", "url": "https://www.instagram.com/timberwolves/", "checked": "2026-12-29", "how": "Linked from the club's own page https://www.nba.com/timberwolves/. Instagram names the account \"Minnesota Timberwolves (@timberwolves)\"."},
+   {"kind": "reddit", "label": "Subreddit", "url": "https://www.reddit.com/r/timberwolves/", "checked": "2026-12-29", "how": "Not opened by script (Reddit blocks scripts). Search: result for r/timberwolves names the Minnesota Timberwolves."},
+   {"kind": "publication", "label": "Canis Hoopus", "url": "https://www.canishoopus.com/", "checked": "2026-12-29", "how": "Opened by script (HTTP 200); page title \"Canis Hoopus\"; description names the Timberwolves; newest feed post 2026-12-29."}
+  ],
+  "NOP": [
+   {"kind": "instagram", "label": "Instagram", "url": "https://www.instagram.com/pelicansnba/", "checked": "2026-12-29", "how": "Linked from the club's own page https://www.nba.com/pelicans/. Instagram names the account \"New Orleans Pelicans (@pelicansnba)\"."},
+   {"kind": "reddit", "label": "Subreddit", "url": "https://www.reddit.com/r/NOLAPelicans/", "checked": "2026-12-29", "how": "Not opened by script (Reddit blocks scripts). Search: \"Home of the New Orleans Pelicans\"."},
+   {"kind": "publication", "label": "Pelican Debrief", "url": "https://pelicandebrief.com/", "checked": "2026-12-29", "how": "Opened by script (HTTP 200); page title \"New Orleans Pelicans news, rumors & fan Community - Pelican \"; newest feed post 2026-12-28."}
+  ],
+  "NYK": [
+   {"kind": "instagram", "label": "Instagram", "url": "https://www.instagram.com/nyknicks/", "checked": "2026-12-29", "how": "Linked from the club's own page https://www.nba.com/knicks/. Instagram names the account \"New York Knicks 🏀 (@nyknicks)\"."},
+   {"kind": "reddit", "label": "Subreddit", "url": "https://www.reddit.com/r/NYKnicks/", "checked": "2026-12-29", "how": "Not opened by script (Reddit blocks scripts). Search: \"Reddit's the New York Knicks\"."},
+   {"kind": "publication", "label": "Posting and Toasting", "url": "https://www.postingandtoasting.com/", "checked": "2026-12-29", "how": "Opened by script (HTTP 200); page title \"Posting and Toasting\"; description names the Knicks; newest feed post 2026-12-29."}
+  ],
+  "OKC": [
+   {"kind": "instagram", "label": "Instagram", "url": "https://www.instagram.com/okcthunder/", "checked": "2026-12-29", "how": "Linked from the club's own page https://www.nba.com/thunder/. Instagram names the account \"Oklahoma City Thunder (@okcthunder)\"."},
+   {"kind": "reddit", "label": "Subreddit", "url": "https://www.reddit.com/r/Thunder/", "checked": "2026-12-29", "how": "Not opened by script (Reddit blocks scripts). Search: \"all things related to ... The Oklahoma City Thunder\"."},
+   {"kind": "publication", "label": "Daily Thunder", "url": "https://www.dailythunder.com/", "checked": "2026-12-29", "how": "Opened by script (HTTP 200); page title \"Daily Thunder\"; newest feed post 2026-12-27."}
+  ],
+  "ORL": [
+   {"kind": "instagram", "label": "Instagram", "url": "https://www.instagram.com/orlandomagic/", "checked": "2026-12-29", "how": "Linked from the club's own page https://www.nba.com/magic/. Instagram names the account \"Orlando Magic (@orlandomagic)\"."},
+   {"kind": "reddit", "label": "Subreddit", "url": "https://www.reddit.com/r/OrlandoMagic/", "checked": "2026-12-29", "how": "Not opened by script (Reddit blocks scripts). Search: \"all things Orlando Magic basketball\" (the subreddit's Discord listing)."},
+   {"kind": "publication", "label": "Orlando Magic Daily", "url": "https://orlandomagicdaily.com/", "checked": "2026-12-29", "how": "Opened by script (HTTP 200); page title \"Orlando Magic news, stats & fan Community - Orlando Magic Da\"; newest feed post 2026-12-29."}
+  ],
+  "PHI": [
+   {"kind": "instagram", "label": "Instagram", "url": "https://www.instagram.com/sixers/", "checked": "2026-12-29", "how": "Linked from the club's own page https://www.nba.com/sixers/. Instagram names the account \"Philadelphia 76ers (@sixers)\"."},
+   {"kind": "reddit", "label": "Subreddit", "url": "https://www.reddit.com/r/sixers/", "checked": "2026-12-29", "how": "Not opened by script (Reddit blocks scripts). Search: \"Reddit home of the Philadelphia 76ers\"."},
+   {"kind": "publication", "label": "Liberty Ballers", "url": "https://www.libertyballers.com/", "checked": "2026-12-29", "how": "Opened by script (HTTP 200); page title \"Liberty Ballers\"; description names the 76ers; newest feed post 2026-12-29."}
+  ],
+  "PHX": [
+   {"kind": "instagram", "label": "Instagram", "url": "https://www.instagram.com/suns/", "checked": "2026-12-29", "how": "Linked from the club's own page https://www.nba.com/suns/contact. Instagram names the account \"Phoenix Suns (@suns)\"."},
+   {"kind": "reddit", "label": "Subreddit", "url": "https://www.reddit.com/r/suns/", "checked": "2026-12-29", "how": "Not opened by script (Reddit blocks scripts). Search: \"Official Subreddit of your Phoenix Suns\"."},
+   {"kind": "publication", "label": "Bright Side Of The Sun", "url": "https://www.brightsideofthesun.com/", "checked": "2026-12-29", "how": "Opened by script (HTTP 200); page title \"Bright Side Of The Sun\"; description names the Suns; newest feed post 2026-12-28."}
+  ],
+  "POR": [
+   {"kind": "instagram", "label": "Instagram", "url": "https://www.instagram.com/trailblazers/", "checked": "2026-12-29", "how": "Linked from the club's own page https://www.nba.com/blazers/. Instagram names the account \"Portland Trail Blazers (@trailblazers)\"."},
+   {"kind": "reddit", "label": "Subreddit", "url": "https://www.reddit.com/r/ripcity/", "checked": "2026-12-29", "how": "Not opened by script (Reddit blocks scripts). Search: result titled \"For Portland Trail Blazers Fans\"."},
+   {"kind": "publication", "label": "Blazer's Edge", "url": "https://www.blazersedge.com/", "checked": "2026-12-29", "how": "Opened by script (HTTP 200); page title \"Blazer's Edge\"; description names the Blazers; newest feed post 2026-12-29."}
+  ],
+  "SAC": [
+   {"kind": "instagram", "label": "Instagram", "url": "https://www.instagram.com/sacramentokings/", "checked": "2026-12-29", "how": "Linked from the club's own page https://www.nba.com/kings/. Instagram names the account \"Sacramento Kings (@sacramentokings)\"."},
+   {"kind": "reddit", "label": "Subreddit", "url": "https://www.reddit.com/r/kings/", "checked": "2026-12-29", "how": "Not opened by script (Reddit blocks scripts). Search: \"The Reddit-Home of the Sacramento Kings\"."},
+   {"kind": "publication", "label": "The Kings Herald", "url": "https://kingsherald.com/", "checked": "2026-12-29", "how": "Not opened by script (site answered HTTP 403). Search results show \"The Kings Herald - Independent Sacramento Kings Coverage\" with current-season game reports."}
+  ],
+  "SAS": [
+   {"kind": "instagram", "label": "Instagram", "url": "https://www.instagram.com/spurs/", "checked": "2026-12-29", "how": "Linked from the club's own page https://www.nba.com/spurs/. Instagram names the account \"San Antonio Spurs (@spurs)\"."},
+   {"kind": "reddit", "label": "Subreddit", "url": "https://www.reddit.com/r/NBASpurs/", "checked": "2026-12-29", "how": "Not opened by script (Reddit blocks scripts). Search: \"Home of the 5x NBA Champion San Antonio Spurs\"."},
+   {"kind": "publication", "label": "Pounding The Rock", "url": "https://www.poundingtherock.com/", "checked": "2026-12-29", "how": "Opened by script (HTTP 200); page title \"Pounding The Rock\"; description names the Spurs; newest feed post 2026-12-29."}
+  ],
+  "TOR": [
+   {"kind": "instagram", "label": "Instagram", "url": "https://www.instagram.com/raptors/", "checked": "2026-12-29", "how": "Linked from the club's own page https://www.nba.com/raptors/. Instagram names the account \"Toronto Raptors (@raptors)\"."},
+   {"kind": "reddit", "label": "Subreddit", "url": "https://www.reddit.com/r/torontoraptors/", "checked": "2026-12-29", "how": "Not opened by script (Reddit blocks scripts). Search: \"hub for Raptors fans\" (Reddit community spotlight)."},
+   {"kind": "publication", "label": "Raptors HQ", "url": "https://www.raptorshq.com/", "checked": "2026-12-29", "how": "Opened by script (HTTP 200); page title \"Raptors HQ\"; newest feed post 2026-12-28."}
+  ],
+  "UTA": [
+   {"kind": "instagram", "label": "Instagram", "url": "https://www.instagram.com/utahjazz/", "checked": "2026-12-29", "how": "Linked from the club's own page https://www.nba.com/jazz/. Instagram names the account \"Utah Jazz (@utahjazz)\"."},
+   {"kind": "reddit", "label": "Subreddit", "url": "https://www.reddit.com/r/UtahJazz/", "checked": "2026-12-29", "how": "Not opened by script (Reddit blocks scripts). Search: \"discussion and fandom of the Utah Jazz\"."},
+   {"kind": "publication", "label": "SLC Dunk", "url": "https://www.slcdunk.com/", "checked": "2026-12-29", "how": "Opened by script (HTTP 200); page title \"SLC Dunk\"; description names the Jazz; newest feed post 2026-12-28."}
+  ],
+  "WAS": [
+   {"kind": "instagram", "label": "Instagram", "url": "https://www.instagram.com/washwizards/", "checked": "2026-12-29", "how": "Linked from the club's own page https://www.nba.com/wizards/. Instagram names the account \"Washington Wizards (@washwizards)\"."},
+   {"kind": "reddit", "label": "Subreddit", "url": "https://www.reddit.com/r/washingtonwizards/", "checked": "2026-12-29", "how": "Not opened by script (Reddit blocks scripts). Search: result titled \"Washington Wizards\"."},
+   {"kind": "publication", "label": "Bullets Forever", "url": "https://www.bulletsforever.com/", "checked": "2026-12-29", "how": "Opened by script (HTTP 200); page title \"Bullets Forever\"; description names the Wizards; newest feed post 2026-12-28."}
+  ]
+ }
+}

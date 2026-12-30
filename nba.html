@@ -1,0 +1,35 @@
+<div id="nbaLab" hidden>
+  <section class="filters">
+    <label>Leaderboard<select id="nbaMode"><option value="players">Players</option><option value="teams">Teams</option><option value="lineups">Lineups</option></select></label>
+    <label>Season<select id="nbaYear"></select></label>
+    <label>Team<select id="nbaTeam"></select></label>
+    <label class="labSearch">Search<input id="nbaSearch" type="search" placeholder="Name or team…" autocomplete="off"></label>
+    <label>Min GP<input type="number" min="0" id="nbaMin" value="20"></label>
+    <label id="minLab">Min minutes<input type="number" min="0" id="nbaMinutes" value="0"></label>
+    <button id="nbaReset">Reset</button>
+  </section>
+  <section class="filters" id="labSettings">
+    <label>Table<select id="nbaSet"></select></label>
+    <label>Show<select id="nbaShow"><option value="values">Values</option><option value="pct">Percentiles</option></select></label>
+    <label id="sizeLab">Group size<select id="nbaSize"><option>5</option><option>4</option><option>3</option><option>2</option></select></label>
+    <label id="withLab">With<select id="nbaWith"></select></label>
+    <label id="withoutLab">Without<select id="nbaWithout"></select></label>
+    <label>Horizontal axis<select id="nbaX"></select></label><label>Vertical axis<select id="nbaY"></select></label>
+  </section>
+  <div class="layout">
+    <div class="panel"><div class="row cap"><h2 id="nbaPlotTitle"></h2><small id="nbaHover">Select a point for details</small></div><div id="nbaChart"></div></div>
+    <aside class="panel" id="nbaRanks"></aside>
+  </div>
+  <div class="panel" id="nbaPins" hidden></div>
+  <div class="panel"><div class="row cap"><h2 id="nbaCaption"></h2><small id="nbaCount" aria-live="polite"></small></div><div class="scroller" id="nbaTable"></div>
+    <div class="row cap" id="nbaPages"><button id="nbaPrev">← Previous</button><small id="nbaPage"></small><button id="nbaNext">Next →</button></div>
+  </div>
+  <p id="nbaNote"></p>
+  <details><summary>Definitions, coverage & sources</summary>
+    <p>Regular season only. Source: NBA Stats via sportsdataverse / hoopR. CSV files list the ending year. A + after a team means totals include multiple teams; the displayed team is the reported team. Team figures come from separate team totals. A dash means unavailable. Initials mean no verified photo for this season.</p>
+    <p>Percentiles compare qualifying rows (minimum games and minutes) within the season before team or search filters. Higher values rank higher, except lower defensive rating and turnovers rank higher. Ties share their midpoint. Player ratings describe the team while the player was on court, not isolated impact. Net = offensive minus defensive rating, per 100 possessions, subject to rounding.</p>
+    <p>eFG% gives made threes 1.5 times the weight of twos; TS% uses 2 × (FGA + 0.44 × FTA). Tracking starts in 2013–14. Combine measures use the latest entry from the year the season began or earlier. Lineups start in 2007–08 and cover the 2,000 reported groups per size and season, not every stint. With/without here filters membership, not minutes off court. Game splits use recorded appearances, not shifts.</p>
+    <p>Independent calculations, not Databallr ratings. Open Databallr for <a href="https://databallr.com/stats" target="_blank" rel="noopener noreferrer">player metrics</a>, <a href="https://databallr.com/teams" target="_blank" rel="noopener noreferrer">team ratings</a>, <a href="https://databallr.com/wowy" target="_blank" rel="noopener noreferrer">WOWY</a> or the <a href="https://databallr.com/stats/glossary" target="_blank" rel="noopener noreferrer">glossary</a>.</p>
+  </details>
+</div>
+<dialog id="nbaCard" aria-labelledby="nbaCardTitle"></dialog>

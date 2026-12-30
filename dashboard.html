@@ -1,0 +1,345 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Baseline • Basketball research</title>
+<style>
+*{box-sizing:border-box}
+/* One set of tokens for both themes. Green and rust only ever mean better and worse. */
+:root{color-scheme:light;--font:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;--page:#fff;--text:#10222c;--dim:#4d616c;--edge:#d5dcdf;--fifth:#9fadb4;--line:#82959e;--good:#00695a;--warn:#a63f19;--high:#dcf5e8;--low:#fff0e5;--series1:#007969;--series2:#b84b16;--series3:#5269bd;--ink:#112b39;--mint:#aff5ca}
+:root[data-theme=dark]{color-scheme:dark;--page:#0c171e;--text:#e9f0f3;--dim:#a9bac3;--edge:#2a3f4b;--fifth:#5b7380;--line:#617985;--good:#88e6c7;--warn:#ffbc93;--high:#164d43;--low:#563426;--series1:#79e5c3;--series2:#ffad82;--series3:#b6baff}
+body{margin:0;color:var(--text);background:var(--page);font:14px/20px var(--font);font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+main,.bar{width:min(1410px,94%);margin:auto}main{padding:12px 0 16px}
+.bar,.row,section,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.row{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:28px;line-height:34px;letter-spacing:-.01em}h2,h3{font-size:16px;line-height:22px}
+p,small,label,.eyebrow{color:var(--dim)}small,label,.eyebrow{font-size:13px}.eyebrow{margin-bottom:2px}
+.positive{color:var(--good)}.negative{color:var(--warn)}
+a,tbody button,.teamLine button,.gameStar button,#changeTable button{color:inherit;text-decoration:underline 1px var(--fifth);text-underline-offset:3px}
+:is(a,tbody button,.teamLine button,.gameStar button,#changeTable button):hover{text-decoration-color:currentColor}
+.evidenceLink{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+/* Controls are outlined, and filled only when selected. */
+button,select,input{border:1px solid var(--line);border-radius:4px;background:none;color:inherit;font:inherit;font-weight:600;padding:8px 14px;min-height:44px;max-width:100%}
+input,select{background:var(--page);font-size:15px;font-weight:400}input::placeholder{color:var(--dim);opacity:1}
+label{display:grid;gap:4px}label :is(input,select){color:var(--text)}
+.check{display:flex;align-items:center;font-size:14px}#surge{width:20px;accent-color:var(--series1)}
+button,select{cursor:pointer}:is(main,dialog) button:hover{background:var(--high)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #dd7419;outline-offset:2px}[data-theme=light] main :focus-visible{outline-color:#c45b10}
+.filters{margin:12px 0;align-items:end;gap:10px 8px}
+label:has(#search),label:has(#find){position:relative;flex:1;min-width:min(260px,100%)}
+#hits{position:absolute;z-index:5;top:100%;left:0;right:0;display:grid;box-shadow:0 10px 25px #0004;background:var(--page);color:var(--text)}
+#hits button{text-align:left;border-radius:0;font-size:15px;font-weight:400}#hits p{padding:12px}
+#games{width:100px}
+/* A 2px rule starts each section. No boxes, fills or corners. */
+.panel,.teamStrip{border-top:2px solid var(--text);min-width:0}
+.layout{display:grid;grid-template-columns:2fr 1fr;gap:16px 40px;margin:16px 0}.cap{padding:8px 0}.plot{padding-bottom:8px}
+aside.panel{padding:8px 0;display:flex;flex-direction:column;gap:8px}
+#chart svg{width:100%;display:block;overflow:visible}#chart circle:hover{stroke-width:4;r:7px}
+main svg text{fill:var(--dim)}main svg line:not([stroke-dasharray]){stroke:var(--edge)}
+#picks{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:12px}#picks button{font-size:13px;padding:4px 10px}
+.dot{display:inline-block;border-radius:50%;background:var(--c);width:10px;height:10px;margin-right:8px}
+.stat{display:flex;align-items:center;justify-content:space-between;gap:12px}.stat strong{font-size:24px;line-height:30px}.stat b{display:block;font-size:16px}
+#summary button,#pairResult button{font:inherit;border:0;padding:0;text-align:left;text-decoration:underline 1px var(--fifth);text-underline-offset:3px}
+.rail{background:var(--edge);height:6px;margin-top:8px}.rail i{display:block;height:100%}
+/* Tables: words left, numbers right, a stronger line every fifth row. */
+#lines{overflow:auto;max-height:60vh}#lines p{padding:24px 0}#pages{padding:8px 0}
+table{border-collapse:separate;border-spacing:0;width:100%;white-space:nowrap;text-align:right}
+td,th{padding:12px 9px;border-bottom:1px solid var(--edge)}th{position:sticky;top:0;background:var(--page);z-index:1}
+thead th{color:var(--dim);font-size:13px;font-weight:600;border-color:var(--text)}
+:is(td,th) button{font:inherit;font-weight:600;text-align:inherit;padding:0;border:0;min-height:24px}:is(td,th) button:hover{background:none}
+td:first-child,th:first-child{position:sticky;left:0;text-align:left;background:var(--page);font-weight:600}th:first-child{z-index:2}
+tbody tr:nth-child(5n)>*{border-color:var(--fifth)}tr:hover td{background:var(--high)}
+td.text,th.text{text-align:left}
+.hot{background:var(--high)!important;color:var(--good);font-weight:bold}
+footer{margin-top:24px;gap:16px}
+dialog{border:0;border-radius:4px;padding:24px;width:min(550px,95%);color:inherit;background:var(--page)}dialog::backdrop{background:#092331a8}
+[data-theme=dark] dialog{--page:#13242e;border:1px solid var(--line)}
+[data-theme=dark] img:is(.club,.conference-logo){background:#e6edf0;border-radius:3px}
+dialog .row h2{flex:1 1 4em;min-width:0}
+#detail{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}#detail div{border-top:1px solid var(--edge);padding:8px 0}#detail b{display:block;font-size:24px;line-height:30px}
+#lines .seasonAction{display:block;font-size:13px;white-space:normal;min-width:78px}
+#conferenceView{width:min(510px,95%);max-height:85vh;padding:18px}
+#conferenceView a,#conferenceView li{display:block;line-height:24px;padding:10px 0}
+#conferenceView li:has(a){padding:0}#conferenceView ul{padding:0}
+#profile,#seasonDetail{width:min(640px,96%);max-height:90vh;padding:16px}
+/* Closed, these sit in the filter row like buttons; open, they take the full width. */
+#board>details{min-width:0;max-width:100%}#board>details:not([open]){border:1px solid var(--line);border-radius:4px;padding:0 12px}
+#board>details[open]{grid-column:1/-1;flex:1 1 100%}
+#board>details>summary{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600;cursor:pointer}
+#board>details>summary::before{content:'▸'}#board>details[open]>summary::before{content:'▾'}
+#scoutCompare :is(td,th):first-child{min-width:110px;max-width:120px;white-space:normal;overflow-wrap:break-word}#scoutCompare button+button{margin-left:14px}
+#filmLog{grid-column:1/-1;min-width:0;width:100%}#filmLog summary{line-height:44px;cursor:pointer}
+#filmLog textarea{width:100%;margin-top:6px;min-height:80px;font-size:16px;font-family:inherit;color:inherit;background:transparent;border:1px solid var(--line)}
+#filmBrief{width:min(640px,95%);max-height:90vh;overflow:auto;overflow-wrap:anywhere}
+#filmBrief li{padding:6px 0}#filmBrief label{display:flex;align-items:center;gap:8px;min-height:44px}
+@media print{
+ body:has(#filmBrief[open])> :not(#filmBrief),#filmBrief .row{display:none!important}
+ #filmBrief[open]{position:static;width:100%;height:auto;max-height:none;overflow:visible;color:#000;background:white;border:0;margin:0;padding:0}
+ #filmBrief::backdrop{background:white}
+}
+#filmLog .filmRows{overflow:auto;max-height:40vh;padding:0}#filmLog input{width:22px;height:22px}#filmLog label{display:block;padding:8px 0}
+#scatter svg{display:block;width:100%;max-width:960px;margin:auto}#scatter circle{cursor:pointer}
+#scatter summary{line-height:44px;cursor:pointer}#scatter ul{max-height:40vh;overflow:auto;padding:4px;list-style:none}
+#scatter circle:hover{fill:var(--series2);opacity:1}
+#scoutCompare{overflow:auto;max-height:50vh}
+#moreFilters{display:none}#board input[type=number]{width:82px}#board>:is(#scoutMessage,#volumeNote):empty{display:none}#volumeNote{flex-basis:100%}
+#profile article{padding:12px 0;border-top:1px solid var(--edge)}
+#profile p{margin:8px 0}
+.pageActions{display:flex;flex-wrap:wrap;gap:8px;max-width:100%}.pageActions #copyTeam{white-space:normal}.linkField,#pageShare input{width:min(100%,420px);margin-right:10px}
+#profiles{display:flex;gap:8px;flex-wrap:wrap}
+#sourceDates{margin-top:12px;padding:8px 0;gap:8px 20px}#sourceDates small{flex-basis:100%}
+#portable,#recruitDetail{padding:0 0 8px}:is(#portable,#recruitDetail,#transferList,#playerMatrix) summary{font-weight:600;cursor:pointer;line-height:44px}
+#portable div{display:flex;gap:4px 20px;flex-wrap:wrap}#portable a{line-height:44px}
+#classRows td:nth-child(2),#classRows td:last-child{white-space:normal;text-align:left;min-width:130px}
+#classCounts{padding:8px 0}
+#playerMatrix{width:100%;grid-column:1/-1;min-width:0}
+#playerMatrix table{table-layout:fixed;min-width:0}
+#playerMatrix :is(td,th){position:static;white-space:normal;overflow-wrap:anywhere;padding:6px 4px}
+#playerMatrix th:first-child{width:21%}
+#seasonDetail p{margin:12px 0}
+:is(#seasonDetail,#nbaCard,#nbaLab) summary{cursor:pointer;padding:12px 0;font-weight:600}
+#seasonDetail details{border-top:1px solid var(--edge)}
+#definitions{max-width:74ch;padding:8px 0;line-height:1.55}
+#definitions h2:not(:first-child){margin-top:1.3em}#definitions p{margin-top:.5em;color:inherit}
+:is(#methods,#feedback){line-height:44px}#methods:not([aria-current=false]){font-weight:600}#offlineDownloads:not([hidden]){display:contents}
+/* Header */
+header{background:var(--ink);color:white}.bar{min-height:48px}
+.brand{display:flex;align-items:center;gap:10px;font:italic 900 23px 'Arial Black',sans-serif;letter-spacing:-1px}.brand svg{width:35px;transform:rotate(-24deg)}
+nav{display:flex;gap:2px}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;color:#c9d8df;min-height:48px;padding:3px 7px 0;white-space:nowrap}
+nav button:hover{background:#203d4b}nav button[aria-pressed=true]{color:var(--mint);border-color:var(--mint)}
+#stamp{margin-left:auto;color:#c5d5db;line-height:1.4}#stamp>span{display:block}#stamp time{white-space:nowrap}
+#theme{border-color:#79909c;padding-inline:10px}#theme:hover{background:#274757}
+#siteFinder{position:relative;flex:1 1 180px;min-width:0;max-width:500px;margin:auto;z-index:10}
+#siteSearch{width:100%;font-size:16px;background:#203f50;color:white;border-color:#79909c;padding-inline:12px}
+#siteSearch::placeholder{color:#dfebef}#siteSearch:focus{outline:2px solid var(--mint)}
+#siteHits,#siteStatus:not(:empty){position:absolute;top:100%;width:100%;background:var(--ink);color:#fff;border-radius:4px;box-shadow:0 10px 25px #0004;max-height:48vh;overflow:auto}
+#siteHits>div,#siteStatus:not(:empty){padding:10px 12px;min-height:44px}
+#siteHits>div{cursor:pointer;display:flex;flex-wrap:wrap;gap:3px 10px;justify-content:space-between;align-items:center}
+#siteHits [aria-selected=true],#siteHits>div:hover{background:var(--mint);color:var(--ink)}
+#siteHits small{color:inherit}#siteHits:not([hidden])+#siteStatus{clip-path:inset(100%);pointer-events:none}
+@nba.css@
+@home.css@
+/* Widths. Rows and controls tighten only for a mouse; touch keeps 44px targets. */
+@media(min-width:901px) and (pointer:fine){
+ button,select,input,#board>details>summary{min-height:36px;padding-block:4px}
+ table .evidenceLink,#summary :is(button,.evidenceLink){min-height:24px}
+ td,th,#standings :is(td,th){padding-block:4px}
+ td :is(.club,.portrait,img){width:22px;height:22px}
+}
+@media(max-width:1400px){.bar{gap:6px;padding-top:6px}nav{order:3;flex-basis:100%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0}nav button{min-height:44px}}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}:is(td,th) button{min-height:44px}td,th{padding:5px 10px}}
+@media(max-width:740px){#siteFinder{order:1;flex-basis:100%;max-width:none}}
+@media(pointer:coarse){#pathways :is(td,th) button{min-height:44px}}
+@media(max-width:560px),(pointer:coarse){input,select,textarea{font-size:16px}}
+@media(max-width:560px){
+  h1{font-size:22px;line-height:28px}.brand{font-size:19px}
+  nav{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .bar{padding-top:4px;gap:0 8px}#stamp{flex:1;text-align:right;font-size:12px}#stamp>:not(:only-child) span{display:none}#theme{width:min-content;padding-block:4px;white-space:normal;font-size:13px;line-height:16px}#siteFinder{margin-top:4px}
+  main>.row{align-items:flex-end;row-gap:4px}.pageActions button{flex-shrink:0;font-size:13px;padding:6px 10px}
+  .layout{gap:16px}.cap{padding:4px 0}label{gap:2px;line-height:16px}
+  .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .filters label{min-width:0;align-content:end;grid-template-columns:minmax(0,1fr)}.filters :is(input,select){min-width:0;padding-inline:8px}
+  label:has(#search),label:has(#find){grid-column:1/-1}
+  /* Six minimums sit behind More filters, which says how many are on. */
+  #moreFilters{display:block}#board:not(.showMore)>.more{display:none}
+  #board{grid-template-columns:repeat(12,minmax(0,1fr))}#board>*{grid-column:span 4}
+  #board>label:has(#minimum){grid-column:span 3}#board>label:has(#scoutRole){grid-column:span 5}
+  #board>label:has(#season){grid-column:span 5}#board>label:has(#conf){grid-column:span 7}
+  #board>details:not([open]){grid-column:span 6}#board>:is(label:has(#find),span,p){grid-column:1/-1}
+  #board>button{font-size:13px;padding:4px}#board .check{font-size:13px;gap:4px;align-content:center}#board input[type=number],#games{width:100%}
+  aside.panel{overflow-wrap:anywhere}
+  .stat{flex-wrap:wrap;gap:4px 10px}
+  td:first-child,th:first-child{max-width:150px;white-space:normal}
+  #lines :is(td,th){padding:0 6px;height:36px;font-size:13px;line-height:18px}
+  #lines :is(td.text,td:first-child){white-space:normal;overflow-wrap:break-word;max-width:31vw}#lines td:first-child{min-width:7.5em}#lines td.text{min-width:9em}
+  #lines td.text:has(img){padding-left:30px}#lines td.text img{margin:0 4px 0 -24px!important}
+  td :is(.portrait,.club,img){width:20px;height:20px}
+  #pages,#nbaPages{gap:4px;font-size:13px}:is(#pages,#nbaPages) button{padding:8px}
+}
+@media(max-width:340px){.bar{column-gap:4px}.brand{gap:4px;font-size:18px}.brand svg{width:24px}#theme{padding-inline:4px}}
+@media(max-width:300px){
+  .bar #stamp{flex-basis:100%;order:2}main>.row{flex-wrap:wrap}
+  nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+  main,dialog,nav button{overflow-wrap:anywhere}nav button{white-space:normal;padding-inline:0}
+  :is(#players,#comparisonTools,#recruits,#archiveFilters,#gapFilters,#nbaLab .filters){grid-template-columns:minmax(0,1fr)}
+  #nbaLab .filters:first-child>*{grid-column:1/-1}.labStats{grid-template-columns:minmax(0,1fr)}
+}
+.booting header,.booting main{display:none!important}
+#startup:not([hidden]){min-height:100vh;min-height:100svh;background:var(--ink);color:white;display:grid;place-content:center;justify-items:center;gap:22px;padding:24px;text-align:center}
+#startup p{color:#dce9ed;max-width:32ch}
+#startupRetry{color:var(--ink);background:var(--mint);min-width:120px}
+#startupRing{width:26px;height:26px;border:3px solid #456070;border-top-color:var(--mint);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){#startupRing{animation:none}}
+</style>
+<body class="booting">
+<script>
+(()=>{
+  let dark=matchMedia('(prefers-color-scheme: dark)').matches;
+  try{const saved=localStorage.getItem('baseline.theme');if(saved)dark=saved==='dark'}catch{}
+  const apply=()=>document.documentElement.dataset.theme=dark?'dark':'light';
+  apply();
+  document.addEventListener('DOMContentLoaded',()=>{
+    const button=document.getElementById('theme');
+    function label(){button.textContent=dark?'Light mode':'Dark mode'}
+    label();
+    button.onclick=()=>{dark=!dark;apply();label();try{localStorage.setItem('baseline.theme',document.documentElement.dataset.theme)}catch{}};
+  });
+})();
+</script>
+<div id="startup">
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#aff5ca"/><path d="M1 20h38M20 1v38M7 6Q27 20 7 34M33 6Q13 20 33 34" stroke="#112b39" stroke-width="2" fill="none"/></svg>BASELINE</div>
+<div id="startupRing" aria-hidden="true"></div>
+<p id="startupText" role="status">Loading your team…</p>
+<button id="startupRetry" hidden>Retry</button>
+<noscript>Enable JavaScript and reload to open Baseline.</noscript>
+</div>
+<script>
+const startupState=(()=>{
+  const screen=document.getElementById('startup'), retry=document.getElementById('startupRetry');
+  const timer=setTimeout(fail,30000);
+  retry.onclick=()=>location.reload();
+  function fail(){
+    if(screen.hidden)return;
+    clearTimeout(timer);
+    document.getElementById('startupRing').hidden=true;
+    document.getElementById('startupText').textContent='Baseline couldn’t load. Check your connection and try again.';
+    retry.hidden=false;
+  }
+  window.addEventListener('error',fail);
+  window.addEventListener('unhandledrejection',fail);
+  function ready(){
+    if(screen.hidden)return;
+    clearTimeout(timer);
+    window.removeEventListener('error',fail);
+    window.removeEventListener('unhandledrejection',fail);
+    screen.hidden=true;
+    document.body.classList.remove('booting');
+  }
+  return {ready,fail};
+})();
+</script>
+<header><div class="bar"><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#aff5ca"/><path d="M1 20h38M20 1v38M7 6Q27 20 7 34M33 6Q13 20 33 34" stroke="#112b39" stroke-width="2" fill="none"/></svg>BASELINE</div><nav aria-label="Baseline">
+  <button id="home" aria-pressed="true">Teams</button><button id="compare">Players</button><button id="paths">Pathways</button><button id="archive" hidden>History</button><button id="scout">Scouting</button><button id="nba" hidden>NBA Lab</button>
+</nav><div id="siteFinder" role="search">
+<input id="siteSearch" type="search" autocomplete="off" aria-label="Search Baseline" placeholder="Search Baseline  /" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="siteHits">
+<div id="siteHits" role="listbox" aria-label="Search results" hidden></div><div id="siteStatus" role="status"></div>
+</div><small id="stamp"></small><button id="theme">Dark mode</button></div></header>
+<dialog id="filmBrief" aria-labelledby="briefTitle"></dialog>
+<main><div class="row"><div><div id="kicker" class="eyebrow"></div><h1></h1></div><div class="pageActions"><button id="copyTeam" hidden>Copy team link</button><button id="copyLink" hidden>Copy link</button><button id="export">↓ Export CSV</button></div></div>
+<div id="pageShare" hidden><input readonly aria-label="Page link"><span role="status"></span></div>
+<section class="panel" id="sourceDates" hidden aria-label="Release coverage"></section>
+<article id="definitions" class="panel" hidden>
+<h2><a id="quality" class="evidenceLink" href="#view=quality">Data coverage</a></h2>
+<p>Games, player rows and scoring gaps by season.</p>
+<h2>Team ratings and pace</h2>
+<p>Offense is points scored per 100 possessions. Defense is points allowed per 100, so lower is better. Net rating is offense minus defense. College ratings are raw: they don’t adjust for schedule strength. College possessions are estimated as field goal attempts − offensive rebounds + turnovers + 0.475 × free throw attempts, averaged across both teams. NBA season ratings and possessions come from NBA Stats. Pace counts possessions per 40 minutes in college and 48 in the NBA. Faster doesn’t mean better.</p>
+<p>NBA expected record uses the same finals as the record, starting at 10 games. Expected wins = games × PFᵏ ÷ (PFᵏ + PAᵏ), where PF and PA are total points scored and allowed, including overtime. Expected losses are the remaining share of games played. We fit k = 14.1 to 2007–08 through 2016–17 regular seasons.</p>
+<p>In 2017–18 through 2025–26, after 10 games the expected win share missed the rest-of-season win percentage by 11.1 percentage points on average, versus 12.3 for the actual win percentage. The smaller differences after 20 and 40 games were inconclusive. This describes games played, not future wins or luck. College results did not consistently improve.</p>
+<h2>Ranks and percentiles</h2>
+<p>Team ranks compare available values before display rounding. Ties share a place and skip the next places (1, 2, 2, 4). Searching standings doesn’t change ranks. League and conference percentiles run from 0 to 100 and average tied positions; a lone value gets 50. In a small conference, one place moves a percentile by several points. NBA Lab compares season entries meeting the games and minutes minimums, before search or team filters. Lower defensive ratings and fewer turnovers rank higher there.</p>
+<h2>Records and player leaders</h2>
+<p>College conference records exclude early-season events and conference tournaments. College conference standings sort by conference win %, then overall win %, using .500 until the first conference game. NBA conference records count games against the same conference. NBA standings use overall win %. No official tiebreakers apply.</p>
+<p>Conf. games, under Show in the college standings, limits scoring, ratings and pace to the games in the conference record. It covers this season only. Ratings use games with box scores from both teams. A figure needs five games to be ranked. The NBA has no such view because its published ratings cover whole seasons.</p>
+<p>Per-game leaders must appear in at least 75% of team games in college or 70% in the NBA. Totals include everyone, with separate rows by team. College leaders count brief appearances listed as zero minutes; scouting requires positive minutes.</p>
+<h2>Shooting and estimated shares</h2>
+<p>True shooting (TS%) = 50 × points ÷ (field goal attempts + 0.44 × free throw attempts). Effective field goal % = 100 × (field goals made + 0.5 × threes made) ÷ field goal attempts.</p>
+<p>Game boxes estimate the fraction of the game played as five times player seconds divided by total team seconds. Multiply team totals by this fraction to estimate opportunities while the player was on court.</p>
+<p>Usage (USG%) = 100 × player plays ÷ estimated team plays. Plays count field goal attempts, turnovers and 0.44 × free throw attempts. Assist share (AST%) = 100 × assists ÷ (estimated team field goals made − player makes). Scouting pools score-checked games using minutes and weights free throws at 0.475 for usage. Game box and Scouting figures are estimates, not tracked possessions. NBA Lab shows the usage and assist percentages published by NBA Stats.</p>
+<h2>Sample windows</h2>
+<p>Team changes compare the last five games with the previous five. Their offense, defense and turnover rates use possessions estimated from box scores; NBA estimates are scaled so the season matches the published ratings. eFG% = 100 × (field goals made + 0.5 × threes made) ÷ field goal attempts. OREB% = 100 × offensive rebounds ÷ (offensive rebounds + opponent defensive rebounds). FT rate = 100 × free throw attempts ÷ field goal attempts. The typical range covers 8 in 10 changes in margin between back-to-back five-game stretches over the last ten completed regular seasons. It does not adjust for opponents or predict later games. Opponent win % averages opponents’ win fractions before each matchup, using earlier dates that season. Scouting’s SOS averages opponents’ season win %, excluding the matchup itself. Scouting form compares the last five appearances with up to ten before them.</p>
+<p>Recruiting follows top-100 recruits through the five drafts and five NBA seasons that start the year after their class. For the class of 2015, that means the 2016–2020 drafts and the 2016–17 to 2020–21 seasons. Incomplete windows are excluded. Transfers compare consecutive seasons with at least ten games and known scoring averages in each. Matched changes subtract the average change for stayers in the same season, class, five-point scoring band and ten-game band. This isn’t a causal effect.</p>
+<h2>Sources and gaps</h2>
+<p>College games come from ESPN, mostly through hoopR. NBA games and NBA Lab use NBA Stats through hoopR, with ESPN filling in the newest finals. Historical college standings come from Sports Reference. Other sources include Bart Torvik (college player seasons), 247Sports, Rivals/On3 and RSCI (recruiting), and Sumitro Datta, FiveThirtyEight and Eoin A. Moore (NBA before 1996–97). Provisional means the season is in progress and results may change. Finals, ratings and tracking can cover different dates. Game logs may be incomplete or disagree with season totals. A dash means unavailable, not zero. Dates and the data coverage report are at the top of this page. Seasons show both years, such as 2026–27; most CSV files list only the ending year, 2027.</p>
+<h2 id="savedData">Saved in this browser</h2>
+<p>Baseline keeps these only in this browser: light or dark theme, team page layouts, your last league and teams, recent and favorite teams, one player comparison, your Scouting shortlist and saved search, and private film notes. They aren’t encrypted, and anyone using this browser profile can read them.</p>
+<p>Clearing removes all of them and can’t be undone. Close other Baseline tabs first, because an open tab can save its items again.</p>
+<p><button id="clearSaved">Clear saved data</button> <span id="clearStatus" role="status" tabindex="-1"></span></p>
+</article>
+@home.html@
+@nba.html@
+<dialog id="seasonDetail" aria-labelledby="seasonTitle"></dialog>
+<dialog id="conferenceView" aria-labelledby="conferenceTitle"></dialog>
+<dialog id="profile" aria-labelledby="profileTitle"></dialog>
+<div id="linkStatus" role="status"></div>
+<p id="loadStatus" hidden role="status"></p>
+<div id="pathways">
+<div id="pathViews" class="teamPicker" hidden><div role="group" aria-label="Pathways"><button id="recruiting">Recruiting</button><button id="transfers">Transfers</button></div></div>
+<details id="portable" hidden class="panel"><summary>Private downloads · team results</summary>
+  <p>Current release only · one row per team per game. No player statistics. Private review, not for redistribution. Use SQLite for a single file or the table exports for analysis.</p>
+  <div></div>
+</details>
+<section class="filters" id="gapFilters" hidden>
+<label>Coverage report<select id="gapSeason"><option value="">College coverage</option><option value="all">NBA player gaps · all seasons</option></select></label>
+<label id="gapLabel" hidden>Find player or club<input type="search" id="gapSearch"></label>
+</section>
+<section class="filters" id="archiveFilters" hidden>
+<label>College season<select id="archiveYear"></select></label>
+<label>Records<select id="archiveMode"><option value="teams">Standings</option><option value="games">Game results</option><option value="leaders">National leaders</option><option value="players">Player seasons</option><option value="gaps">College scoring gaps</option></select></label>
+<label hidden>School<select id="archiveTeam"><option value="">All schools</option></select></label>
+<label style="flex:1;grid-column:1/-1;min-width:0">Find<input id="archiveFind" type="search" placeholder="School, player or stat…"></label>
+<button id="archiveNBA">NBA season ↗</button>
+</section>
+<p id="archiveInfo" hidden style="margin:0 0 18px"></p>
+<section class="filters" id="players"><label>Compare players<input id="search" type="search" placeholder="Add a player by name or ID…" autocomplete="off"><span id="hits"></span></label><label>Level<select id="level"><option value="">All levels</option><option>College</option><option>NBA</option><option>High school</option><option>EuroLeague</option></select></label><label>Metric<select id="metric"><option value="ppg">Points</option><option value="rpg">Rebounds</option><option value="apg">Assists</option><option value="efg_pct">eFG %</option><option value="ts_pct">True shooting %</option></select></label><label>Min GP<input id="games" type="number" min="0" value="0"></label><button id="reset">Reset</button></section>
+<section class="filters" id="comparisonTools" hidden>
+  <label>Ledger columns<select id="columns"><option value="all">Overview</option><option value="shooting">Shooting</option><option value="box">Box score</option></select></label>
+  <button id="saveCompare">Save comparison</button><button id="restoreCompare" disabled>Restore saved</button><button id="clearCompare" disabled>Forget saved</button>
+  <small id="saveStatus" role="status">One comparison per browser. CSV includes all columns.</small>
+  <div id="profiles"></div>
+  <details id="playerMatrix"><summary>Side-by-side player stats</summary>
+    <label>Shared season<select id="pairSeason"></select></label><div id="pairResult"></div>
+  </details>
+</section>
+<section class="filters" id="board" hidden><label>Find<input id="find" type="search" placeholder="Player or school"></label><label>Season<select id="season"></select></label><label>Conference<select id="conf"></select></label><label>Min GP<input id="minimum" value="15" type="number" min="10"></label>
+<label>Position<select id="scoutRole"><option value="">All positions</option><option value="G">Guards</option><option value="F">Forwards</option><option value="C">Centers</option></select></label>
+<button id="moreFilters" type="button" aria-expanded="false">More filters</button>
+<label class="more">Min AST/TO<input id="scoutMinRatio" type="number" min="0" step="any"></label>
+<label class="more">Min MPG<input id="scoutMinMinutes" type="number" min="0" step="any"></label>
+<label class="more">Min APG<input id="scoutMinAssists" type="number" min="0" step="any"></label>
+<label class="more">Min usage %<input id="scoutMinUsage" type="number" min="0" step="any"></label>
+<label class="more">Min 3PA/G<input id="scoutMinThrees" type="number" min="0" step="any" aria-describedby="volumeNote"></label>
+<label class="more">Min FTA/G<input id="scoutMinFreeThrows" type="number" min="0" step="any" aria-describedby="volumeNote"></label>
+<label class="check"><input type="checkbox" id="surge">Surges only</label>
+<button id="saveScout">Save search</button><button id="restoreScout">Restore search</button><span role="status" id="scoutMessage"></span>
+<details id="scoutList" class="panel"><summary id="scoutCount">Shortlist</summary>
+<small>Saved on this browser by season, independent of filters. Checked GP = games with reconciled scoring.</small>
+<div id="scoutCompare"></div></details>
+<details id="plotBuilder" class="panel"><summary>Build a player chart</summary>
+<div class="row"><label>Horizontal<select id="scoutX"></select></label><label>Vertical<select id="scoutY"></select></label>
+<button id="plotCSV">Chart CSV</button></div><div id="scatter"></div></details>
+<p id="volumeNote" role="status"></p></section>
+<section class="filters" id="recruits" hidden><label>Provider<select id="provider"></select></label><label>Class<select id="year"></select></label></section>
+<details id="recruitDetail" class="panel" hidden>
+  <summary>Explore ranked recruits</summary>
+  <div class="row"><label>National rank<select id="classBand"></select></label>
+    <label>Compare with<select id="peerProvider"></select></label>
+    <button id="classDownload" disabled>Download cohort CSV</button></div>
+  <p id="peerCounts" role="status" hidden></p>
+  <p id="classCounts" role="status"></p><div id="classRows" class="scroller"></div>
+  <small>Preferred lists only. Covers the five drafts and five NBA seasons that start the year after the class. No observed outcome is not proof of absence. Schools show all recorded college playing seasons, not confirmed transfers.</small>
+</details>
+<div class="layout"><div class="panel"><div class="row cap"><h2 id="heading"></h2><small id="unit"></small></div><div id="picks"></div><div id="chart" class="plot"></div></div><aside class="panel" id="summary"></aside></div>
+<div class="panel"><div class="row cap"><h2 id="title"></h2><small id="count"></small></div><div id="lines"></div><div class="row" id="pages"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div></div><p id="note" style="margin-top:15px"></p>
+</div>
+<p style="margin:20px 0 0"><small>Team logos: <a href="https://www.sportslogos.net/" target="_blank" rel="noopener noreferrer">Chris Creamer’s SportsLogos.Net</a><span id="overlayCredit"></span> Season photos: NBA team archives and Los Angeles Lakers media guide.</small></p>
+<footer><a id="methods" href="#view=methods">Methods and definitions</a><a id="feedback" href="mailto:feedback@example.com">Send feedback</a><span id="offlineDownloads" hidden> · <a href="report.md">Research brief</a> · <a href="players.csv">Player CSV</a> · <a href="recruiting.csv">Recruiting CSV</a> · <a href="moves.csv">Transfers CSV</a> · <a href="sources.csv">Sources</a> · <a href="coverage_monitor.csv">Coverage</a> · <a href="game_gaps.csv">Game gaps</a> · <a href="reliability.csv">Scoring reliability</a> · <a href="splits.parquet">Game splits</a> · <a href="registry.csv">Teams</a> · <a href="scouting.parquet">Scouting data</a></span></footer></main>
+<dialog id="modal" aria-labelledby="who"><div class="row"><h2 id="who"></h2><button onclick="this.closest('dialog').close()">Close ×</button></div><p id="school"></p><div id="detail"></div><small>Role and rate are contributions to the change in PPG since the previous qualifying season. A dash means unavailable.</small></dialog>
+<script>
+const data=@DATA@;
+const teamLinks=@team_links.json@;
+const release=data.release, active=release.active;
+const seasonLabel=y=>`${y-1}–${String(y).slice(-2)}`;
+const SC=Object.fromEntries(data.scoutColumns.map((key,i)=>[key,i]));
+@nba_games.js@
+@nba_metrics.js@
+@ledger_views.js@
+@transfer_list.js@
+@nba.js@
+@game_boxes.js@
+@team_rankings.js@
+@standings.js@
+@home.js@
+@site_search.js@
+@scout_board.js@
+@team_layout.js@
+@page_links.js@
+@SCRIPT@
+</script></body></html>

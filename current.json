@@ -1,0 +1,78 @@
+{
+  "lineups_advanced.parquet": [
+    "https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-stats-data/main/nba_stats/leaguedash/parquet/lineups_advanced_2027.parquet",
+    "70530fc799a3de71c3e2b7ef675e58a691a8a6b53c3c75845c30e3b0078a0bd6"
+  ],
+  "mbb-mbb_schedule.parquet": [
+    "https://raw.githubusercontent.com/sportsdataverse/hoopR-mbb-data/main/mbb/schedules/parquet/mbb_schedule_2027.parquet",
+    "e3ae0e72cf64891ee28ba3de11b4c26539fe797db0a8e2017dda860b036f4ad5"
+  ],
+  "mbb-player_box.parquet": [
+    "https://raw.githubusercontent.com/sportsdataverse/hoopR-mbb-data/main/mbb/player_box/parquet/player_box_2027.parquet",
+    "c837b4723df904360b2365cb6cdd9bbaf82ea23fefff17437d095665a7867f22"
+  ],
+  "mbb-standings.parquet": [
+    "https://raw.githubusercontent.com/sportsdataverse/hoopR-mbb-data/main/mbb/standings/parquet/standings_2027.parquet",
+    "66163775add1b8daa839995cc74fc45c7afefe4694e04d77c05138df42dde790"
+  ],
+  "mbb-team_box.parquet": [
+    "https://raw.githubusercontent.com/sportsdataverse/hoopR-mbb-data/main/mbb/team_box/parquet/team_box_2027.parquet",
+    "937e68ed2dcdec7f068fb2675ab157d33604976b6f0981e52bef47104a6e1bcb"
+  ],
+  "nba-stats-player_stats_advanced.parquet": [
+    "https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-stats-data/main/nba_stats/leaguedash/parquet/player_stats_advanced_2027.parquet",
+    "d5fa4359cee9aca6163bbff31f5d2dccaa2d494bb5ee4ef1ee255d612503bd78"
+  ],
+  "nba-stats-player_stats_base.parquet": [
+    "https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-stats-data/main/nba_stats/leaguedash/parquet/player_stats_base_2027.parquet",
+    "564edf209fc9aeff3716360ab034bf86182f13297b59cc93c8f33397240cf5e6"
+  ],
+  "nba-stats-team_stats_advanced.parquet": [
+    "https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-stats-data/main/nba_stats/leaguedash/parquet/team_stats_advanced_2027.parquet",
+    "f160c811961be5c02eace87e6d2cf53920627ccb5cf3314177e9f4c32bca645b"
+  ],
+  "nba-stats-team_stats_base.parquet": [
+    "https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-stats-data/main/nba_stats/leaguedash/parquet/team_stats_base_2027.parquet",
+    "8251336656c4467ffa9bf7e4a7729ae8ed52759acd2757e294783241bdc0f27b"
+  ],
+  "nba-team_box.parquet": [
+    "https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-data/main/nba/team_box/parquet/team_box_2027.parquet",
+    "45ca750b1f30a7d9f0d43f559caa9f195a620976fe45a8320aea0f5f821e17e0"
+  ],
+  "player_bio.parquet": [
+    "https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-stats-data/main/nba_stats/leaguedash/parquet/player_bio_2027.parquet",
+    "84303f64795d14b122fa0b65fa33620d28fe87b078c6c0af3fbc278c577e43ae"
+  ],
+  "player_boxscores.parquet": [
+    "https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-stats-data/main/nba_stats/player_boxscores/parquet/player_boxscores_2027.parquet",
+    "68f0fbfefbc6680ee5c286862ca39620c68119a23cd44a89064260705c51cc69"
+  ],
+  "player_game_logs.parquet": [
+    "https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-stats-data/main/nba_stats/player_game_logs/parquet/player_game_logs_2027.parquet",
+    "75e95805abff14dca995b9db395651107be0f73f89450debac305bf915803f76"
+  ],
+  "player_tracking_catchshoot.parquet": [
+    "https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-stats-data/main/nba_stats/leaguedash/parquet/player_tracking_catchshoot_2027.parquet",
+    "33d2c40aa4a1ed73f2b8c7a6e70c3a128083b5ebdb37beb72542f67757ddcbce"
+  ],
+  "player_tracking_drives.parquet": [
+    "https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-stats-data/main/nba_stats/leaguedash/parquet/player_tracking_drives_2027.parquet",
+    "ba5611eba46fe2b43357b73daff869769bd00f51d3794222e120c15d31cb56b7"
+  ],
+  "player_tracking_passing.parquet": [
+    "https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-stats-data/main/nba_stats/leaguedash/parquet/player_tracking_passing_2027.parquet",
+    "8c723c4ffa93b1e8c1c8f9aa5988635d75d0225944c882b50b2ad2d086494e5a"
+  ],
+  "player_tracking_possessions.parquet": [
+    "https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-stats-data/main/nba_stats/leaguedash/parquet/player_tracking_possessions_2027.parquet",
+    "6474f14e509a1e6e1d6f38dff968c075216c0c8cf4c2eb8e8d7d50b7ea571419"
+  ],
+  "player_tracking_pullupshot.parquet": [
+    "https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-stats-data/main/nba_stats/leaguedash/parquet/player_tracking_pullupshot_2027.parquet",
+    "e85e6e4d12b3f3dc791456c4ccd120463a5f1a0e5be85ff03730166965fbbb6f"
+  ],
+  "shots.parquet": [
+    "https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-stats-data/main/nba_stats/shots/parquet/shots_2027.parquet",
+    "61abde2596a8ef92ddf1a5897d8be54ba7510fe09d4682f7a7201033968beeaa"
+  ]
+}
