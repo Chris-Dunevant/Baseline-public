@@ -531,7 +531,7 @@ function seasonAction(cell,id,year,advanced,fromProfile=false,gapName=null){
       $('lines').scrollTo(saved.left,saved.top);
       scrollTo(saved.x,saved.y);
       const focus=fromProfile?$(`profile-${id}`):$('lines').querySelector(`[${attr}="${key}"]`);
-      focusInView(focus);
+      focus?.focus({preventScroll:true});
     };
     const open=destination=>{
       if(fromProfile)$('profile').close();

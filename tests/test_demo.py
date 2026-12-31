@@ -2017,6 +2017,53 @@ class DemoBuildTests(unittest.TestCase):
             self.assertEqual(box['id'], 'search')
             browser.close()
 
+    def test_profile_back_to_comparison_preserves_scroll(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest('Playwright not installed')
+        url = (self.site / 'index.html').as_uri()
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            for width, height in ((390, 650), (1280, 800)):
+                page = browser.new_page(viewport={'width': width, 'height': height})
+                page.set_default_timeout(8000)
+                page.goto(url + '#view=compare')
+                page.wait_for_selector('#lines tbody tr')
+
+                row = page.locator('#lines tbody tr:has([data-season-link])').first
+                name_btn = row.locator('td:first-child button')
+                name_btn.scroll_into_view_if_needed()
+                page.evaluate('window.scrollTo(0, document.documentElement.scrollHeight)')
+                before_y = page.evaluate('Math.round(scrollY)')
+                self.assertGreater(before_y, 200, (width, height))
+
+                for trigger in ('mouse', 'keyboard'):
+                    name_btn.click()
+                    page.wait_for_selector('#profile[open]')
+                    open_lab = page.locator('#profile button', has_text='Open in NBA Lab').first
+                    open_lab.click()
+                    page.wait_for_selector('#nbaCard[open]')
+                    back_btn = page.locator('#nbaCard button', has_text='Back to comparison')
+                    if trigger == 'mouse':
+                        back_btn.click()
+                    else:
+                        back_btn.focus()
+                        back_btn.press('Enter')
+                    page.wait_for_selector('#lines tbody tr')
+                    after_y = page.evaluate('Math.round(scrollY)')
+                    self.assertLessEqual(
+                        abs(after_y - before_y),
+                        2,
+                        (width, height, trigger, before_y, after_y),
+                    )
+                    self.assertTrue(
+                        page.evaluate("document.activeElement?.id?.startsWith('profile-')"),
+                        (width, height, trigger),
+                    )
+                page.close()
+            browser.close()
+
     def test_compare_search_hits_dismiss_on_escape_and_blur(self):
         try:
             from playwright.sync_api import sync_playwright
