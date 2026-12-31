@@ -234,7 +234,7 @@ function standingsView(root,{state,field,games,selected,player}){
   }
   function turn(button,page){
     state.page=page;draw();scroll.scrollTop=0;scroll.scrollIntoView({block:'nearest'});
-    if(button.disabled)(page===1?next:prev).focus({preventScroll:true});
+    if(button.disabled)focusInView(page===1?next:prev);
   }
   first.onclick=()=>turn(first,1);prev.onclick=()=>turn(prev,state.page-1);next.onclick=()=>turn(next,state.page+1);last.onclick=()=>turn(last,Math.ceil(shown.length/size));
   find.oninput=()=>{state.find=find.value;state.page=1;draw()};

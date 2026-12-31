@@ -69,7 +69,7 @@ function transferList(activeView){
       if(col===index){th.setAttribute('aria-sort',direction===1?'ascending':'descending');button.append(direction===1?' ↑':' ↓');button.setAttribute('aria-label',label)}
       button.onclick=()=>{
         direction=col===index?-direction:col<=3?1:-1;index=col;draw();
-        box.scrollTop=0;box.querySelector('th[aria-sort] button').focus({preventScroll:true});
+        box.scrollTop=0;focusInView(box.querySelector('th[aria-sort] button'));
       };
     });
     const body=table.createTBody();

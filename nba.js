@@ -209,7 +209,7 @@ function createNBALab(){
     const t=add(root,'table'),h=add(add(t,'thead'),'tr');t.setAttribute('aria-labelledby','nbaCaption');
     headers().forEach((text,i)=>{const k=['name','team',...columns][i],th=add(h,'th');
       th.scope='col';th.setAttribute('aria-sort',sortKey===k?(desc?'descending':'ascending'):'none');
-      add(th,'button',text+(sortKey===k?(desc?' ↓':' ↑'):'')).onclick=()=>{desc=k===sortKey?!desc:i>1;sortKey=k;sortRows();root.querySelectorAll('thead button')[i]?.focus({preventScroll:true})}});
+      add(th,'button',text+(sortKey===k?(desc?' ↓':' ↑'):'')).onclick=()=>{desc=k===sortKey?!desc:i>1;sortKey=k;sortRows();focusInView(root.querySelectorAll('thead button')[i])}});
     const body=add(t,'tbody');
     const shown=list.slice(offset,offset+pageSize),even=columns.map(k=>evenPlaces(shown.map(r=>get(r,k))));
     for(const r of shown){
@@ -555,7 +555,7 @@ function createNBALab(){
   };$n('Set').onchange=resetSort;
   for(const id of ['Min','Minutes','Search','Team','Size','With','Without','Show'])$n(id).oninput=render;
   for(const id of ['X','Y'])$n(id).onchange=plot;
-  $n('Prev').onclick=()=>{offset-=pageSize;table();if($n('Prev').disabled)$n('Next').focus({preventScroll:true})};$n('Next').onclick=()=>{offset+=pageSize;table();if($n('Next').disabled)$n('Prev').focus({preventScroll:true})};
+  $n('Prev').onclick=()=>{offset-=pageSize;table();if($n('Prev').disabled)focusInView($n('Next'))};$n('Next').onclick=()=>{offset+=pageSize;table();if($n('Next').disabled)focusInView($n('Prev'))};
   $n('Reset').onclick=()=>{$n('Year').selectedIndex=0;$n('Mode').selectedIndex=0;$n('Show').selectedIndex=0;pinned=[];resetView()};
   let initialized=false;
   function enter({record,back,backLabel,destination}={}){

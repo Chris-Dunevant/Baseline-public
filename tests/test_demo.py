@@ -1976,6 +1976,47 @@ class DemoBuildTests(unittest.TestCase):
                 )
             browser.close()
 
+    def test_compare_chip_removal_and_search_return_keep_focus_in_viewport_at_390x650(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest('Playwright not installed')
+        url = (self.site / 'index.html').as_uri()
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            page = browser.new_page(viewport={'width': 390, 'height': 650})
+            page.set_default_timeout(8000)
+
+            # Removing both player comparison chips with Enter lands focus on #search inside the window.
+            page.goto(url + '#view=compare')
+            page.wait_for_selector('#picks button')
+            page.locator('#picks button').first.focus()
+            page.keyboard.press('Enter')
+            self._assert_active_in_viewport(page, 'remove first compare chip')
+            page.keyboard.press('Enter')
+            box = self._assert_active_in_viewport(page, 'remove last compare chip')
+            self.assertEqual(box['id'], 'search')
+
+            # Dismissing or selecting from #hits while #search is scrolled above the window returns visible focus.
+            page.fill('#search', 'a')
+            page.wait_for_selector('#hits button')
+            last_hit = page.locator('#hits button').last
+            last_hit.focus()
+            page.evaluate('window.scrollBy(0, 300)')
+            last_hit.press('Escape')
+            box = self._assert_active_in_viewport(page, 'escape compare search hits')
+            self.assertEqual(box['id'], 'search')
+
+            page.fill('#search', 'a')
+            page.wait_for_selector('#hits button')
+            last_hit = page.locator('#hits button').last
+            last_hit.focus()
+            page.evaluate('window.scrollBy(0, 300)')
+            last_hit.press('Enter')
+            box = self._assert_active_in_viewport(page, 'select compare search hit')
+            self.assertEqual(box['id'], 'search')
+            browser.close()
+
     def test_compare_search_hits_dismiss_on_escape_and_blur(self):
         try:
             from playwright.sync_api import sync_playwright

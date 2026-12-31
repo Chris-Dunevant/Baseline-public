@@ -805,7 +805,7 @@ function createTeamHome(){
       heading.textContent=standingsView(root,{state:table,field,games:payload,selected:pro?nba.value:college.value,player:boxPlayer});
       pageTitle(heading.textContent);
       if(table.slug!=='all')conferenceLogo(heading,table.season,heading.textContent.replace(/ (standings|player leaders)$/,''));
-      if(control&&document.activeElement===document.body)$(control)?.focus({preventScroll:true});
+      if(control&&document.activeElement===document.body)focusInView($(control));
       finishFocus(true);
       startupState.ready();status.textContent=heading.textContent+' loaded';return;
     }

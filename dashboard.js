@@ -66,7 +66,7 @@ function $year(){return Number($('season').value)}
 const names=id=>{const rows=people.get(id);return [...new Set([rows.at(-1)[1],rows[0][1]])]};
 function search(){const q=fold($('search').value.trim()),hits=$('hits');hits.replaceChildren();if(!q)return;
  for(const [id,list] of people){if(!ids.includes(id)&&(names(id).some(n=>fold(n).includes(q))||String(id)===q)){const [name,then]=names(id);
- const btn=add(hits,'button',`${name}${then?` (also ${then})`:''} · ${id} · ${list[0][4]}`);btn.onclick=()=>{if(ids.length>=3)ids.shift();ids.push(id);$('search').value='';search();render();$('search').focus({preventScroll:true})};if(hits.children.length===7)break}}
+ const btn=add(hits,'button',`${name}${then?` (also ${then})`:''} · ${id} · ${list[0][4]}`);btn.onclick=()=>{if(ids.length>=3)ids.shift();ids.push(id);$('search').value='';search();render();focusInView($('search'))};if(hits.children.length===7)break}}
  if(!hits.children.length)add(hits,'p','No matches outside selection')}
 
 function summary(title,items){const box=$('summary');box.replaceChildren();const label=add(box,'div',title);label.className='eyebrow';label.id='summaryTitle';box.setAttribute('aria-labelledby','summaryTitle');const max=Math.max(1,...items.map(a=>Math.abs(a[1]||0)));
@@ -109,7 +109,7 @@ const scoutMinimum=()=>$year()===active?startingMinimum(5,board.map(r=>r[SC.gp])
 // When nobody meets a minimum, say so and offer the one fix.
 function belowMinimum(root,text,action,lower){
  root.replaceChildren();const p=add(root,'p',text+' ');p.className='loading';
- add(p,'button',action).onclick=()=>{lower();root.querySelector('button')?.focus({preventScroll:true})};
+ add(p,'button',action).onclick=()=>{lower();focusInView(root.querySelector('button'))};
 }
 let listed,ordered;
 function drawTable(){
@@ -429,7 +429,7 @@ function indexCareers(){
 // False means the reader has moved on, so nothing should open.
 function refocus(button){
   button.disabled=false;
-  if(document.activeElement===document.body)button.focus({preventScroll:true});
+  if(document.activeElement===document.body)focusInView(button);
   return document.activeElement===button;
 }
 async function labProfile(id,button){
@@ -531,7 +531,7 @@ function seasonAction(cell,id,year,advanced,fromProfile=false,gapName=null){
       $('lines').scrollTo(saved.left,saved.top);
       scrollTo(saved.x,saved.y);
       const focus=fromProfile?$(`profile-${id}`):$('lines').querySelector(`[${attr}="${key}"]`);
-      focus?.focus({preventScroll:true});
+      focusInView(focus);
     };
     const open=destination=>{
       if(fromProfile)$('profile').close();
@@ -638,7 +638,7 @@ function render(){
  const list=ids.map(id=>people.get(id).filter(r=>(!$('level').value||r[3]===$('level').value)&&(+r[5]>=+$('games').value)));
  playerMatrix(list);
  labels=[...new Set(list.flat().map(r=>r[2]))].sort();const stats=[];
- ids.forEach((id,i)=>{const name=names(id)[0];legend(name,i,()=>{ids=ids.filter(n=>n!==id);search();render();(picks.querySelectorAll('button')[Math.min(i,ids.length-1)]||$('search')).focus({preventScroll:true})});series.push({name,points:list[i].map(r=>[labels.indexOf(r[2]),r[k],`${seasonLabel(r[2])} · ${r[4]}`])});const peak=list[i].filter(r=>r[k]!=null).sort((a,b)=>b[k]-a[k])[0];stats.push([name,peak?.[k],peak?`${seasonLabel(peak[2])} · ${peak[3]} · `:'No qualifying value',peak])});summary('Peak season  /  '+$('unit').textContent,stats);
+ ids.forEach((id,i)=>{const name=names(id)[0];legend(name,i,()=>{ids=ids.filter(n=>n!==id);search();render();focusInView(picks.querySelectorAll('button')[Math.min(i,ids.length-1)]||$('search'))});series.push({name,points:list[i].map(r=>[labels.indexOf(r[2]),r[k],`${seasonLabel(r[2])} · ${r[4]}`])});const peak=list[i].filter(r=>r[k]!=null).sort((a,b)=>b[k]-a[k])[0];stats.push([name,peak?.[k],peak?`${seasonLabel(peak[2])} · ${peak[3]} · `:'No qualifying value',peak])});summary('Peak season  /  '+$('unit').textContent,stats);
  rows=list.flat().map(r=>[names(r[0])[0]+(r[11]?' †':''),...r.slice(2,11),r[0]])
  }else{
  let cols;
@@ -764,7 +764,7 @@ tabs.forEach((b,i)=>b.onclick=e=>{
 $('paths').onclick=()=>$('pathViews').querySelector('button').click();
 $('search').oninput=search;$('search').onkeydown=e=>{if(e.key==='Escape')$('hits').replaceChildren();if(e.key==='Enter')$('hits').querySelector('button')?.click()};
 const searchWrap=$('search').closest('label');
-$('hits').onkeydown=e=>{if(e.key==='Escape'){$('hits').replaceChildren();$('search').focus({preventScroll:true})}};
+$('hits').onkeydown=e=>{if(e.key==='Escape'){$('hits').replaceChildren();focusInView($('search'))}};
 searchWrap.addEventListener('focusout',e=>{if(e.relatedTarget&&!searchWrap.contains(e.relatedTarget))$('hits').replaceChildren()});
 document.addEventListener('pointerdown',e=>{if(!searchWrap.contains(e.target))$('hits').replaceChildren()});
 for(const id of ['level','metric','games','find','season','conf','minimum','surge','provider','year'])$(id).oninput=()=>{render()};
@@ -798,7 +798,7 @@ $('clearCompare').onclick=()=>{
   catch{$('saveStatus').textContent='Browser storage unavailable.'}
 };
 $('reset').onclick=()=>{$('columns').value='all';ids=[127998,71877];$('search').value='';$('level').value='';$('metric').value='ppg';$('games').value=0;search();render()};
-$('prev').onclick=()=>{page--;drawTable();if($('prev').disabled)$('next').focus({preventScroll:true})};$('next').onclick=()=>{page++;drawTable();if($('next').disabled)$('prev').focus({preventScroll:true})};
+$('prev').onclick=()=>{page--;drawTable();if($('prev').disabled)focusInView($('next'))};$('next').onclick=()=>{page++;drawTable();if($('next').disabled)focusInView($('prev'))};
 $('export').onclick=()=>downloadCSV(tabs[tab].textContent,...(tabs[tab].id==='nba'?nbaLab.csv():exportRows()));
 function downloadCSV(name,head,rows){const csv=[head,...rows].map(r=>head.map((_,i)=>{let v=r[i]??'';if(typeof v==='string'&&/^\s*[=+@-]/.test(v))v="'"+v;return '"'+String(v).replaceAll('"','""')+'"'}).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv'}));a.download='Baseline-'+name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 function exportRows(){
