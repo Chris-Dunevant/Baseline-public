@@ -11,15 +11,14 @@ const fold=s=>String(s).toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').rep
 function add(parent,tag,text=''){let el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
 function options(id,vs){$(id).replaceChildren();for(const v of new Set(vs))add($(id),'option',v)}
 // Keep keyboard focus inside the viewport without jumping the page for pointer clicks.
-// A screen reader's press comes as a mousedown and a click without a pointer, and counts as a key.
+// A screen reader's press counts as a key. It looks like a mouse, but its mousedown counts no clicks.
 let keyboardFocus=false,lastPointer=-Infinity;
 document.addEventListener('keydown',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.altKey)keyboardFocus=true},true);
 for(const t of ['pointerdown','touchstart'])
  document.addEventListener(t,e=>{keyboardFocus=false;lastPointer=e.timeStamp},{capture:true,passive:true});
-document.addEventListener('click',e=>{
- if(e.detail>0||e.pointerType==='mouse'||e.pointerType==='touch'||e.pointerType==='pen')keyboardFocus=false;
- else if(e.isTrusted&&e.timeStamp-lastPointer>1000)keyboardFocus=true; // A label repeats a pointer's click at once.
-},true);
+document.addEventListener('mousedown',e=>{if(e.isTrusted&&!e.detail)keyboardFocus=true},true);
+// Other browsers send only a click. A label repeats a pointer's click at once, and that one is not a key.
+document.addEventListener('click',e=>{if(e.isTrusted&&!e.detail&&e.timeStamp-lastPointer>1000)keyboardFocus=true},true);
 function focusInView(el){
  if(!el)return;
  el.focus({preventScroll:true});

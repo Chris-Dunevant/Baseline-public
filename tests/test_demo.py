@@ -2070,8 +2070,8 @@ class DemoBuildTests(unittest.TestCase):
             browser.close()
 
     def test_a_click_without_a_pointer_shows_the_focus(self):
-        """A screen reader presses a button without a pointer or a key: the browser sends its own mousedown and click,
-        both without a pointer. No script can make those, so the page's listeners get copies before a plain click."""
+        """A screen reader's press arrives as a whole mouse click, except that its mousedown counts no clicks. No script
+        can make a trusted one, so the page's listeners get copies of what Chromium sends before a plain click."""
         try:
             from playwright.sync_api import sync_playwright
         except ImportError:
@@ -2100,15 +2100,14 @@ class DemoBuildTests(unittest.TestCase):
                     page.locator('#nbaCard button', has_text='Compare season').click()
                     page.wait_for_selector('#nbaPins:not([hidden])')
                     page.mouse.click(2, height - 2)  # The last thing used was a pointer.
-                    page.wait_for_timeout(1100)
                     page.evaluate('''action => {
                         const all = [...document.querySelectorAll('#nbaPins button')];
                         const b = all.find(b => (b.textContent === 'Clear') === (action === 'clear'));
                         scrollTo(0, scrollY + b.getBoundingClientRect().top - 100);
-                        for (const name of ['mousedown', 'click'])
+                        for (const [name, detail] of [['pointerdown', 0], ['mousedown', 0], ['click', 1]])
                             for (const [type, f] of heard)
                                 if (type === name)
-                                    f({type, target: b, detail: 0, isTrusted: true, pointerType: '', timeStamp: performance.now()});
+                                    f({type, target: b, detail, isTrusted: true, pointerType: 'mouse', timeStamp: performance.now()});
                         b.click();
                     }''', action)
                     self.assertTrue(page.evaluate(shown), (width, height, action))
