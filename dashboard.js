@@ -11,13 +11,14 @@ const fold=s=>String(s).toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').rep
 function add(parent,tag,text=''){let el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
 function options(id,vs){$(id).replaceChildren();for(const v of new Set(vs))add($(id),'option',v)}
 // Keep keyboard focus inside the viewport without jumping the page for pointer clicks.
-let keyboardFocus=false;
+// A screen reader's press comes as a mousedown and a click without a pointer, and counts as a key.
+let keyboardFocus=false,lastPointer=-Infinity;
 document.addEventListener('keydown',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.altKey)keyboardFocus=true},true);
-for(const t of ['pointerdown','mousedown','touchstart'])
- document.addEventListener(t,()=>{keyboardFocus=false},{capture:true,passive:true});
+for(const t of ['pointerdown','touchstart'])
+ document.addEventListener(t,e=>{keyboardFocus=false;lastPointer=e.timeStamp},{capture:true,passive:true});
 document.addEventListener('click',e=>{
  if(e.detail>0||e.pointerType==='mouse'||e.pointerType==='touch'||e.pointerType==='pen')keyboardFocus=false;
- else if(e.isTrusted&&e.target?.matches?.(':focus-visible'))keyboardFocus=true;
+ else if(e.isTrusted&&e.timeStamp-lastPointer>1000)keyboardFocus=true; // A label repeats a pointer's click at once.
 },true);
 function focusInView(el){
  if(!el)return;
@@ -452,6 +453,7 @@ async function labProfile(id,button){
   }catch{button.textContent='Retry career profile'}
   finally{button.disabled=false}
 }
+let profileFrom=-1; // The table button that opened it.
 function profile(id,direct=false){
   const dialog=$('profile'),career=people.get(id);
   dialog.replaceChildren();
@@ -500,6 +502,7 @@ function profile(id,direct=false){
   }
   add(dialog,'small','Source: Pathways season ledger. NBA regular-season totals and appearance logs may differ. School changes compare consecutive playing seasons, not portal entries. — means unavailable.');
   const opener=document.activeElement;
+  profileFrom=$('lines').contains(opener)?[...$('lines').querySelectorAll('button')].indexOf(opener):-1;
   showDialog(dialog);dialog.scrollTop=0;pageLinks.opened(id,direct,opener);
 }
 function seasonAction(cell,id,year,advanced,fromProfile=false,gapName=null){
@@ -531,7 +534,7 @@ function seasonAction(cell,id,year,advanced,fromProfile=false,gapName=null){
     status.remove();
     if(fromProfile&&!advanced)$('profile').close();
     // Lab filters and pins are independent.
-    const saved={ids,sort,dir,page,x:scrollX,y:scrollY,left:$('lines').scrollLeft,top:$('lines').scrollTop};
+    const saved={ids,sort,dir,page,x:scrollX,y:scrollY,left:$('lines').scrollLeft,top:$('lines').scrollTop,from:profileFrom};
     const back=()=>{
       ids=saved.ids;
       $(gapName?'quality':'compare').click();
@@ -539,7 +542,7 @@ function seasonAction(cell,id,year,advanced,fromProfile=false,gapName=null){
       drawTable();
       $('lines').scrollTo(saved.left,saved.top);
       scrollTo(saved.x,saved.y);
-      const focus=fromProfile?$(`profile-${id}`):$('lines').querySelector(`[${attr}="${key}"]`);
+      const focus=fromProfile?$('lines').querySelectorAll('button')[saved.from]??$(`profile-${id}`):$('lines').querySelector(`[${attr}="${key}"]`);
       focus?.focus({preventScroll:true});
     };
     const open=destination=>{

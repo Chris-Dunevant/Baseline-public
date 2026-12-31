@@ -2057,10 +2057,61 @@ class DemoBuildTests(unittest.TestCase):
                         2,
                         (width, height, trigger, before_y, after_y),
                     )
-                    self.assertTrue(
-                        page.evaluate("document.activeElement?.id?.startsWith('profile-')"),
+                    # The button that opened the profile has the focus again, inside the window.
+                    self.assertEqual(
+                        page.evaluate('''() => {
+                            const el = document.activeElement, r = el.getBoundingClientRect();
+                            return [el.textContent, !!el.closest('#lines'), r.top >= 0 && r.bottom <= innerHeight];
+                        }'''),
+                        [name_btn.inner_text(), True, True],
                         (width, height, trigger),
                     )
+                page.close()
+            browser.close()
+
+    def test_a_click_without_a_pointer_shows_the_focus(self):
+        """A screen reader presses a button without a pointer or a key: the browser sends its own mousedown and click,
+        both without a pointer. No script can make those, so the page's listeners get copies before a plain click."""
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest('Playwright not installed')
+        url = (self.site / 'index.html').as_uri()
+        shown = '''() => {
+            const r = document.activeElement.getBoundingClientRect();
+            return document.activeElement !== document.body && r.top >= 0 && r.bottom <= innerHeight;
+        }'''
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            for width, height in ((390, 650), (1280, 800)):
+                page = browser.new_page(viewport={'width': width, 'height': height})
+                page.set_default_timeout(8000)
+                page.add_init_script('''
+                    window.heard = [];
+                    const listen = document.addEventListener;
+                    document.addEventListener = function (type, f, ...rest) {
+                        heard.push([type, f]);
+                        return listen.call(this, type, f, ...rest);
+                    };''')
+                page.goto(url + '#view=nba')
+                for action in ('chip', 'clear'):
+                    page.locator('#nbaTable tbody button').first.click()
+                    page.wait_for_selector('#nbaCard[open]')
+                    page.locator('#nbaCard button', has_text='Compare season').click()
+                    page.wait_for_selector('#nbaPins:not([hidden])')
+                    page.mouse.click(2, height - 2)  # The last thing used was a pointer.
+                    page.wait_for_timeout(1100)
+                    page.evaluate('''action => {
+                        const all = [...document.querySelectorAll('#nbaPins button')];
+                        const b = all.find(b => (b.textContent === 'Clear') === (action === 'clear'));
+                        scrollTo(0, scrollY + b.getBoundingClientRect().top - 100);
+                        for (const name of ['mousedown', 'click'])
+                            for (const [type, f] of heard)
+                                if (type === name)
+                                    f({type, target: b, detail: 0, isTrusted: true, pointerType: '', timeStamp: performance.now()});
+                        b.click();
+                    }''', action)
+                    self.assertTrue(page.evaluate(shown), (width, height, action))
                 page.close()
             browser.close()
 
