@@ -10,10 +10,19 @@ const isWords=values=>values.some(v=>typeof v==='string'&&/\p{L}|^\d{4}[-–]/u.
 const fold=s=>String(s).toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[đð]/g,'d');
 function add(parent,tag,text=''){let el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
 function options(id,vs){$(id).replaceChildren();for(const v of new Set(vs))add($(id),'option',v)}
-// Keep programmatic focus inside the viewport without scrolling elements that are already visible.
+// Keep keyboard focus inside the viewport without jumping the page for pointer clicks.
+let keyboardFocus=false;
+document.addEventListener('keydown',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.altKey)keyboardFocus=true},true);
+for(const t of ['pointerdown','mousedown','touchstart'])
+ document.addEventListener(t,()=>{keyboardFocus=false},{capture:true,passive:true});
+document.addEventListener('click',e=>{
+ if(e.detail>0||e.pointerType==='mouse'||e.pointerType==='touch'||e.pointerType==='pen')keyboardFocus=false;
+ else if(e.isTrusted&&e.target?.matches?.(':focus-visible'))keyboardFocus=true;
+},true);
 function focusInView(el){
  if(!el)return;
  el.focus({preventScroll:true});
+ if(!keyboardFocus)return;
  const r=el.getBoundingClientRect();
  if(r.width&&r.height&&(r.top<0||r.bottom>innerHeight||r.left<0||r.right>innerWidth))
   el.scrollIntoView({block:'center',inline:'nearest'});

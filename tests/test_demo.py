@@ -2064,6 +2064,153 @@ class DemoBuildTests(unittest.TestCase):
                 page.close()
             browser.close()
 
+    def test_nba_pin_mouse_removal_and_clear_do_not_jump_page(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest('Playwright not installed')
+        url = (self.site / 'index.html').as_uri()
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            for width, height in ((390, 650), (1280, 800)):
+                page = browser.new_page(viewport={'width': width, 'height': height})
+                page.set_default_timeout(8000)
+                page.goto(url + '#view=nba')
+                page.wait_for_selector('#nbaTable tbody button')
+
+                for action in ('chip', 'clear'):
+                    page.locator('#nbaTable tbody button').first.click()
+                    page.wait_for_selector('#nbaCard[open]')
+                    page.locator('#nbaCard button', has_text='Compare season').click()
+                    page.wait_for_selector('#nbaPins:not([hidden])')
+                    target = (
+                        page.locator('#nbaPins > button').first
+                        if action == 'chip'
+                        else page.locator('#nbaPins button', has_text='Clear')
+                    )
+                    target.scroll_into_view_if_needed()
+                    before_y = page.evaluate('Math.round(scrollY)')
+                    self.assertLess(
+                        page.evaluate("document.getElementById('nbaMode').getBoundingClientRect().bottom"),
+                        0,
+                        (width, height, action, before_y),
+                    )
+                    target.click()
+                    after_y = page.evaluate('Math.round(scrollY)')
+                    self.assertLessEqual(
+                        abs(after_y - before_y),
+                        2,
+                        (width, height, action, before_y, after_y),
+                    )
+                    self.assertEqual(
+                        page.evaluate('document.activeElement?.id'),
+                        'nbaMode',
+                        (width, height, action),
+                    )
+                page.close()
+            browser.close()
+
+    def test_compare_chip_mouse_removal_does_not_jump_page(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest('Playwright not installed')
+        url = (self.site / 'index.html').as_uri()
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            for width, height in ((390, 650), (1280, 800)):
+                page = browser.new_page(viewport={'width': width, 'height': height})
+                page.set_default_timeout(8000)
+                page.goto(url + '#view=compare')
+                page.wait_for_selector('#picks button')
+
+                # Remove first chip, then scroll #search above the viewport while the last chip is visible.
+                page.locator('#picks button').first.click()
+                page.wait_for_function("document.querySelectorAll('#picks button').length === 1")
+                chip = page.locator('#picks button').first
+                page.evaluate("""() => {
+                    const s = document.getElementById('search').getBoundingClientRect();
+                    window.scrollBy(0, Math.ceil(s.bottom) + 40);
+                }""")
+                before_y = page.evaluate('Math.round(scrollY)')
+                self.assertLess(
+                    page.evaluate("document.getElementById('search').getBoundingClientRect().top"),
+                    0,
+                    (width, height, before_y),
+                )
+                chip_box = chip.bounding_box()
+                self.assertIsNotNone(chip_box, (width, height))
+                self.assertGreaterEqual(chip_box['y'], 0, (width, height, chip_box))
+                self.assertLessEqual(chip_box['y'] + chip_box['height'], height, (width, height, chip_box))
+
+                chip.click()
+                after_y = page.evaluate('Math.round(scrollY)')
+                max_y = page.evaluate('Math.max(0, Math.round(document.documentElement.scrollHeight - innerHeight))')
+                expected_y = min(before_y, max_y)
+                if width == 390:
+                    self.assertGreaterEqual(max_y, before_y, (width, height, before_y, max_y))
+                self.assertLessEqual(
+                    abs(after_y - expected_y),
+                    2,
+                    (width, height, before_y, after_y, expected_y),
+                )
+                self.assertEqual(
+                    page.evaluate('document.activeElement?.id'),
+                    'search',
+                    (width, height),
+                )
+                page.close()
+            browser.close()
+
+    def test_compare_search_result_mouse_click_does_not_jump_page(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest('Playwright not installed')
+        url = (self.site / 'index.html').as_uri()
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            for width, height in ((390, 650), (1280, 800)):
+                page = browser.new_page(viewport={'width': width, 'height': height})
+                page.set_default_timeout(8000)
+                page.goto(url + '#view=compare')
+                page.wait_for_selector('#lines tbody tr')
+
+                # Type with the keyboard, scroll #search above the viewport, then click a result with the mouse.
+                page.locator('#search').click()
+                page.keyboard.type('a')
+                page.wait_for_selector('#hits button')
+                last_hit = page.locator('#hits button').last
+                page.evaluate("""() => {
+                    const s = document.getElementById('search').getBoundingClientRect();
+                    window.scrollBy(0, Math.ceil(s.bottom) + 40);
+                }""")
+                before_y = page.evaluate('Math.round(scrollY)')
+                self.assertLess(
+                    page.evaluate("document.getElementById('search').getBoundingClientRect().bottom"),
+                    0,
+                    (width, height, before_y),
+                )
+                hit_box = last_hit.bounding_box()
+                self.assertIsNotNone(hit_box, (width, height))
+                self.assertGreaterEqual(hit_box['y'], 0, (width, height, hit_box))
+                self.assertLessEqual(hit_box['y'] + hit_box['height'], height, (width, height, hit_box))
+
+                last_hit.click()
+                after_y = page.evaluate('Math.round(scrollY)')
+                self.assertLessEqual(
+                    abs(after_y - before_y),
+                    2,
+                    (width, height, before_y, after_y),
+                )
+                self.assertEqual(
+                    page.evaluate('document.activeElement?.id'),
+                    'search',
+                    (width, height),
+                )
+                page.close()
+            browser.close()
+
     def test_compare_search_hits_dismiss_on_escape_and_blur(self):
         try:
             from playwright.sync_api import sync_playwright
