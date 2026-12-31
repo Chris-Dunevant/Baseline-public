@@ -10,6 +10,14 @@ const isWords=values=>values.some(v=>typeof v==='string'&&/\p{L}|^\d{4}[-–]/u.
 const fold=s=>String(s).toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[đð]/g,'d');
 function add(parent,tag,text=''){let el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
 function options(id,vs){$(id).replaceChildren();for(const v of new Set(vs))add($(id),'option',v)}
+// Keep programmatic focus inside the viewport without scrolling elements that are already visible.
+function focusInView(el){
+ if(!el)return;
+ el.focus({preventScroll:true});
+ const r=el.getBoundingClientRect();
+ if(r.width&&r.height&&(r.top<0||r.bottom>innerHeight||r.left<0||r.right>innerWidth))
+  el.scrollIntoView({block:'center',inline:'nearest'});
+}
 // Marks identify conferences, not the artwork worn during a particular season.
 function conferenceLogo(el,season,name){
  if(!name||!data.conferenceLogos)return;

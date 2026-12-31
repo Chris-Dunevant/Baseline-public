@@ -1889,6 +1889,63 @@ class DemoBuildTests(unittest.TestCase):
             self.assertEqual(page.evaluate('document.activeElement?.id'), 'search')
             browser.close()
 
+    def _assert_active_in_viewport(self, page, label):
+        box = page.evaluate("""() => {
+            const el = document.activeElement;
+            const r = el.getBoundingClientRect();
+            return {
+                tag: el.tagName, id: el.id,
+                width: r.width, height: r.height,
+                top: r.top, bottom: r.bottom,
+                left: r.left, right: r.right,
+                vh: innerHeight, vw: innerWidth,
+            };
+        }""")
+        self.assertNotEqual(box['tag'], 'BODY', (label, box))
+        self.assertGreater(box['width'], 0, (label, box))
+        self.assertGreater(box['height'], 0, (label, box))
+        self.assertGreaterEqual(box['top'], 0, (label, box))
+        self.assertLessEqual(box['bottom'], box['vh'], (label, box))
+        self.assertGreaterEqual(box['left'], 0, (label, box))
+        self.assertLessEqual(box['right'], box['vw'], (label, box))
+        return box
+
+    def test_nba_pin_removal_keeps_focus_in_viewport_at_390x650(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest('Playwright not installed')
+        url = (self.site / 'index.html').as_uri()
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            page = browser.new_page(viewport={'width': 390, 'height': 650})
+            page.set_default_timeout(8000)
+
+            page.goto(url + '#view=nba')
+            page.wait_for_selector('#nbaTable tbody button')
+            # Pin one season, then remove the last pinned chip using Enter.
+            page.locator('#nbaTable tbody button').first.click()
+            page.wait_for_selector('#nbaCard[open]')
+            page.locator('#nbaCard button', has_text='Compare season').click()
+            page.wait_for_selector('#nbaPins:not([hidden])')
+            chip = page.locator('#nbaPins > button').first
+            chip.focus()
+            chip.press('Enter')
+            box = self._assert_active_in_viewport(page, 'remove last NBA pin')
+            self.assertEqual(box['id'], 'nbaMode')
+
+            # Pin one season again, then activate Clear using Enter.
+            page.locator('#nbaTable tbody button').first.click()
+            page.wait_for_selector('#nbaCard[open]')
+            page.locator('#nbaCard button', has_text='Compare season').click()
+            page.wait_for_selector('#nbaPins:not([hidden])')
+            clear = page.locator('#nbaPins button', has_text='Clear')
+            clear.focus()
+            clear.press('Enter')
+            box = self._assert_active_in_viewport(page, 'clear NBA pins')
+            self.assertEqual(box['id'], 'nbaMode')
+            browser.close()
+
     def test_compare_search_hits_dismiss_on_escape_and_blur(self):
         try:
             from playwright.sync_api import sync_playwright

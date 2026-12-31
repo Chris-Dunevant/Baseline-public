@@ -288,9 +288,9 @@ function createNBALab(){
   function compare(){
     const root=$n('Pins');root.replaceChildren();root.hidden=!pinned.length;if(!pinned.length)return;
     const title=add(root,'div');title.className='row';add(title,'h2','Compare seasons · values');
-    add(title,'button','Clear').onclick=()=>{pinned=[];compare();$n('Mode').focus({preventScroll:true})};
+    add(title,'button','Clear').onclick=()=>{pinned=[];compare();focusInView($n('Mode'))};
     const keys=Object.keys(label).filter(k=>pinned.some(r=>r[k]!=null));
-    pinned.forEach((r,i)=>{const btn=add(root,'button',`${r.name} · ${seasonLabel(r.season)}  ×`);image(btn,r,!!r.nba_id);btn.onclick=()=>{pinned=pinned.filter(p=>p!==r);compare();(root.querySelectorAll(':scope > button')[Math.min(i,pinned.length-1)]||$n('Mode')).focus({preventScroll:true})}});
+    pinned.forEach((r,i)=>{const btn=add(root,'button',`${r.name} · ${seasonLabel(r.season)}  ×`);image(btn,r,!!r.nba_id);btn.onclick=()=>{pinned=pinned.filter(p=>p!==r);compare();focusInView(root.querySelectorAll(':scope > button')[Math.min(i,pinned.length-1)]||$n('Mode'))}});
     const body=grid(root,['Metric',...pinned.map(r=>`${r.name} · ${seasonLabel(r.season)}`)],keys.map(k=>[label[k],...pinned.map(r=>r[k])]),'Compare seasons · values');
     pinned.forEach((r,i)=>{
       if(r.season!==data.home?.year)return;
