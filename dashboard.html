@@ -22,7 +22,7 @@ label{display:grid;gap:4px}label :is(input,select){color:var(--text)}
 button,select{cursor:pointer}:is(main,footer,dialog) button:hover{background:var(--high)}button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid #dd7419;outline-offset:2px}[data-theme=light] :is(main,footer,dialog) :focus-visible{outline-color:#c45b10}
 .filters{margin:12px 0;align-items:end;gap:10px 8px}.filters label{grid-template-columns:minmax(0,1fr)}.filters input[type=search]{width:100%;min-width:0}
-label:has(#search),label:has(#find){position:relative;flex:1;min-width:min(260px,100%)}
+#searchWrap,label:has(#find){position:relative;flex:1;min-width:min(260px,100%)}
 #hits{position:absolute;z-index:5;top:100%;left:0;right:0;display:grid;box-shadow:0 10px 25px #0004;background:var(--page);color:var(--text)}
 #hits button{text-align:left;border-radius:0;font-size:.9375rem;font-weight:400}#hits p{padding:12px}
 #games{width:6.25rem}
@@ -144,7 +144,7 @@ nav button:hover{background:#203d4b}nav button[aria-pressed=true]{color:var(--mi
   .layout{gap:16px}.cap{padding:4px 0}label{gap:2px;line-height:1rem}
   .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:8px}
   .filters label{min-width:0;align-content:end;grid-template-columns:minmax(0,1fr)}.filters :is(input,select){min-width:0;padding-inline:8px}.filters button{min-width:0;overflow-wrap:anywhere}
-  label:has(#search),label:has(#find){grid-column:1/-1}
+  #searchWrap,label:has(#find){grid-column:1/-1;min-width:0}
   /* Six minimums sit behind More filters, which says how many are on. */
   #moreFilters{display:block}#board:not(.showMore)>.more{display:none}
   #board{grid-template-columns:repeat(12,minmax(0,1fr))}#board>*{grid-column:span 4}
@@ -286,7 +286,7 @@ const startupState=(()=>{
 <button id="archiveNBA">NBA season ↗</button>
 </section>
 <p id="archiveInfo" hidden style="margin:0 0 18px"></p>
-<section class="filters" id="players"><label>Compare players<input id="search" type="search" placeholder="Add a player by name or ID…" autocomplete="off"><span id="hits"></span></label><label>Level<select id="level"><option value="">All levels</option><option>College</option><option>NBA</option><option>High school</option><option>EuroLeague</option></select></label><label>Metric<select id="metric"><option value="ppg">Points</option><option value="rpg">Rebounds</option><option value="apg">Assists</option><option value="efg_pct">eFG %</option><option value="ts_pct">True shooting %</option></select></label><label>Min GP<input id="games" type="number" min="0" value="0"></label><button id="reset">Reset</button></section>
+<section class="filters" id="players"><div id="searchWrap"><label>Compare players<input id="search" type="search" placeholder="Add a player by name or ID…" autocomplete="off"></label><div id="hits"></div></div><label>Level<select id="level"><option value="">All levels</option><option>College</option><option>NBA</option><option>High school</option><option>EuroLeague</option></select></label><label>Metric<select id="metric"><option value="ppg">Points</option><option value="rpg">Rebounds</option><option value="apg">Assists</option><option value="efg_pct">eFG %</option><option value="ts_pct">True shooting %</option></select></label><label>Min GP<input id="games" type="number" min="0" value="0"></label><button id="reset">Reset</button></section>
 <section class="filters" id="comparisonTools" hidden>
   <label>Ledger columns<select id="columns"><option value="all">Overview</option><option value="shooting">Shooting</option><option value="box">Box score</option></select></label>
   <button id="saveCompare">Save comparison</button><button id="restoreCompare" disabled>Restore saved</button><button id="clearCompare" disabled>Forget saved</button>

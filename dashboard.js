@@ -763,7 +763,7 @@ tabs.forEach((b,i)=>b.onclick=e=>{
 });
 $('paths').onclick=()=>$('pathViews').querySelector('button').click();
 $('search').oninput=search;$('search').onkeydown=e=>{if(e.key==='Escape')$('hits').replaceChildren();if(e.key==='Enter')$('hits').querySelector('button')?.click()};
-const searchWrap=$('search').closest('label');
+const searchWrap=$('searchWrap');
 $('hits').onkeydown=e=>{if(e.key==='Escape'){$('hits').replaceChildren();focusInView($('search'))}};
 searchWrap.addEventListener('focusout',e=>{if(e.relatedTarget&&!searchWrap.contains(e.relatedTarget))$('hits').replaceChildren()});
 document.addEventListener('pointerdown',e=>{if(!searchWrap.contains(e.target))$('hits').replaceChildren()});

@@ -2053,6 +2053,31 @@ class DemoBuildTests(unittest.TestCase):
             self.assertEqual(page.locator('#hits button').count(), 0)
             browser.close()
 
+    def test_compare_search_keeps_short_accessible_name_while_hits_open(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest('Playwright not installed')
+        url = (self.site / 'index.html').as_uri()
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            page = browser.new_page(viewport={'width': 390, 'height': 650})
+            page.set_default_timeout(8000)
+            page.goto(url + '#view=compare')
+            page.wait_for_selector('#lines tbody tr')
+
+            page.locator('#search').fill('a')
+            page.wait_for_selector('#hits button')
+            self.assertGreaterEqual(page.locator('#hits button').count(), 1)
+
+            cdp = page.context.new_cdp_session(page)
+            doc = cdp.send('DOM.getDocument')['root']['nodeId']
+            search_id = cdp.send('DOM.querySelector', {'nodeId': doc, 'selector': '#search'})['nodeId']
+            ax = cdp.send('Accessibility.getPartialAXTree', {'nodeId': search_id, 'fetchRelatives': False})['nodes']
+            names = [n.get('name', {}).get('value', '') for n in ax if n.get('role', {}).get('value') == 'searchbox']
+            self.assertEqual(names, ['Compare players'])
+            browser.close()
+
     def test_landmarks_include_contentinfo_and_named_asides(self):
         try:
             from playwright.sync_api import sync_playwright
