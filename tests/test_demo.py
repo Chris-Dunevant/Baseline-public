@@ -1946,6 +1946,36 @@ class DemoBuildTests(unittest.TestCase):
             self.assertEqual(box['id'], 'nbaMode')
             browser.close()
 
+    def test_compare_season_button_moves_focus_into_visible_pins_at_390x650(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest('Playwright not installed')
+        url = (self.site / 'index.html').as_uri()
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            page = browser.new_page(viewport={'width': 390, 'height': 650})
+            page.set_default_timeout(8000)
+
+            page.goto(url + '#view=nba')
+            for mode in ('players', 'teams'):
+                page.select_option('#nbaMode', mode)
+                page.wait_for_selector('#nbaTable tbody button')
+                row_btn = page.locator('#nbaTable tbody button').first
+                row_btn.focus()
+                row_btn.press('Enter')
+                page.wait_for_selector('#nbaCard[open]')
+                cmp_btn = page.locator('#nbaCard button', has_text='Compare season')
+                cmp_btn.focus()
+                cmp_btn.press('Enter')
+                page.wait_for_selector('#nbaPins:not([hidden])')
+                self._assert_active_in_viewport(page, f'compare season ({mode})')
+                self.assertTrue(
+                    page.evaluate("document.activeElement?.closest('#nbaPins') !== null"),
+                    f'Expected focus inside #nbaPins after Compare season + ({mode})',
+                )
+            browser.close()
+
     def test_compare_search_hits_dismiss_on_escape_and_blur(self):
         try:
             from playwright.sync_api import sync_playwright

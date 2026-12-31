@@ -417,7 +417,7 @@ function createNBALab(){
     if(!r.nba_id&&!r.ids&&r.season>=2008)lineupHeatmap(el,r);
     const buttons=add(el,'div');buttons.className='row';buttons.style.marginTop='14px';
     if(!r.ids){
-      add(buttons,'button','Compare season +').onclick=()=>{if(!pinned.includes(r)){if(pinned.length===3)pinned.shift();pinned.push(r)}el.close();compare();$n('Pins').scrollIntoView({block:'center'})};
+      add(buttons,'button','Compare season +').onclick=()=>{if(!pinned.includes(r)){if(pinned.length===3)pinned.shift();pinned.push(r)}el.close();compare();$n('Pins').scrollIntoView({block:'center'});focusInView($n('Pins').querySelectorAll(':scope > button')[pinned.indexOf(r)])};
       if(r.nba_id)add(buttons,'button','Career chart').onclick=()=>{el.close();if(!ids.includes(r.player_id)){if(ids.length>=3)ids.shift();ids.push(r.player_id)}$('level').value='NBA';$('games').value=0;tabs[0].click()};
       if(r.nba_id&&r.player_id){
         const career=add(buttons,'button','Career profile');
