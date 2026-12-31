@@ -2467,10 +2467,15 @@ class DemoBuildTests(unittest.TestCase):
                 'Scouting’s SOS', 'zero minutes', 'including overtime', 'Data coverage',
             ):
                 self.assertNotIn(forbidden, body, forbidden)
-            # Direct #view=methods deep link also opens Methods cleanly.
-            page.goto(url + '#view=methods')
-            page.wait_for_selector('#definitions:visible')
-            self.assertEqual(page.inner_text('h1'), 'Methods and definitions')
+            # Direct #view=methods deep link opens Methods cleanly in a fresh page.
+            deep = browser.new_page(viewport={'width': 1280, 'height': 900})
+            deep.set_default_timeout(8000)
+            deep.goto(url + '#view=methods')
+            deep.wait_for_selector('#definitions:visible')
+            self.assertEqual(deep.inner_text('h1'), 'Methods and definitions')
+            self.assertTrue(deep.is_visible('#sourceDates'))
+            self.assertFalse(deep.is_visible('#quality'))
+            deep.close()
             browser.close()
 
     def test_readme_architecture_table_places_nba_lab_and_team_home(self):
