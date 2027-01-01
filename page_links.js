@@ -48,7 +48,7 @@ function createPageLinks(){
   const renumbered=id=>people.has(id)?id:external.get('e'+(id-20000000));
   function found(key){
     if(people.has(person(key)))return true;
-    problem=shared.has(key)?'ESPN gave this number to more than one player, so this link cannot say which.':'This link names a player Baseline cannot find.';
+    problem=shared.has(key)?'ESPN gave this number to more than one player, so this link cannot say which.':'This link names a player Second Break cannot find.';
     return false;
   }
   let pending,invalid,problem,indexed=false;

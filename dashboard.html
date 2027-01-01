@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Baseline • Basketball research</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Second Break • Basketball research</title>
 <style>
 *{box-sizing:border-box}
 /* One set of tokens for both themes. Green and rust only ever mean better and worse. */
@@ -193,11 +193,11 @@ nav button:hover{background:#203d4b}nav button[aria-pressed=true]{color:var(--mi
 })();
 </script>
 <div id="startup">
-<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#aff5ca"/><path d="M1 20h38M20 1v38M7 6Q27 20 7 34M33 6Q13 20 33 34" stroke="#112b39" stroke-width="2" fill="none"/></svg>BASELINE</div>
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#aff5ca"/><path d="M1 20h38M20 1v38M7 6Q27 20 7 34M33 6Q13 20 33 34" stroke="#112b39" stroke-width="2" fill="none"/></svg>SECOND BREAK</div>
 <div id="startupRing" aria-hidden="true"></div>
 <p id="startupText" role="status">Loading your team…</p>
 <button id="startupRetry" hidden>Retry</button>
-<noscript>Enable JavaScript and reload to open Baseline.</noscript>
+<noscript>Enable JavaScript and reload to open Second Break.</noscript>
 </div>
 <script>
 const startupState=(()=>{
@@ -208,7 +208,7 @@ const startupState=(()=>{
     if(screen.hidden)return;
     clearTimeout(timer);
     document.getElementById('startupRing').hidden=true;
-    document.getElementById('startupText').textContent='Baseline couldn’t load. Check your connection and try again.';
+    document.getElementById('startupText').textContent='Second Break couldn’t load. Check your connection and try again.';
     retry.hidden=false;
   }
   window.addEventListener('error',fail);
@@ -224,10 +224,10 @@ const startupState=(()=>{
   return {ready,fail};
 })();
 </script>
-<header><div class="bar"><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#aff5ca"/><path d="M1 20h38M20 1v38M7 6Q27 20 7 34M33 6Q13 20 33 34" stroke="#112b39" stroke-width="2" fill="none"/></svg>BASELINE</div><nav aria-label="Baseline">
+<header><div class="bar"><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#aff5ca"/><path d="M1 20h38M20 1v38M7 6Q27 20 7 34M33 6Q13 20 33 34" stroke="#112b39" stroke-width="2" fill="none"/></svg>SECOND BREAK</div><nav aria-label="Second Break">
   <button id="home" aria-pressed="true">Teams</button><button id="compare">Players</button><button id="paths">Pathways</button><button id="archive" hidden>History</button><button id="scout">Scouting</button><button id="nba" hidden>NBA Lab</button>
 </nav><div id="siteFinder" role="search">
-<input id="siteSearch" type="search" autocomplete="off" aria-label="Search Baseline" placeholder="Search Baseline" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="siteHits">
+<input id="siteSearch" type="search" autocomplete="off" aria-label="Search Second Break" placeholder="Search Second Break" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="siteHits">
 <div id="siteHits" role="listbox" aria-label="Search results" hidden></div><div id="siteStatus" role="status"></div>
 </div><small id="stamp"></small><button id="theme">Dark mode</button></div></header>
 <dialog id="filmBrief" aria-labelledby="briefTitle"></dialog>
@@ -257,8 +257,8 @@ const startupState=(()=>{
 <h2>Sources and gaps</h2>
 <p>College games come from ESPN, mostly through hoopR. NBA games and NBA Lab use NBA Stats through hoopR, with ESPN filling in the newest finals. Historical college standings come from Sports Reference. Other sources include Bart Torvik (college player seasons), 247Sports, Rivals/On3 and RSCI (recruiting), and Sumitro Datta, FiveThirtyEight and Eoin A. Moore (NBA before 1996–97). Provisional means the season is in progress and results may change. Finals, ratings and tracking can cover different dates. Game logs may be incomplete or disagree with season totals. A dash means unavailable, not zero. Dates and the data coverage report are at the top of this page. Seasons show both years, such as 2026–27; most CSV files list only the ending year, 2027.</p>
 <h2 id="savedData">Saved in this browser</h2>
-<p>Baseline keeps these only in this browser: <span id="savedItems"></span>. They aren’t encrypted, and anyone using this browser profile can read them.</p>
-<p>Clearing removes all of them and can’t be undone. Close other Baseline tabs first, because an open tab can save its items again.</p>
+<p>Second Break keeps these only in this browser: <span id="savedItems"></span>. They aren’t encrypted, and anyone using this browser profile can read them.</p>
+<p>Clearing removes all of them and can’t be undone. Close other Second Break tabs first, because an open tab can save its items again.</p>
 <p><button id="clearSaved">Clear saved data</button> <span id="clearStatus" role="status" tabindex="-1"></span></p>
 </article>
 @home.html@

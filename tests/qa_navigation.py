@@ -493,7 +493,7 @@ class Navigation(DashboardCase):
                ('archive','History','History'),('scout','Scouting','Scouting'),('nba','NBA Lab','NBA Lab'),
                ('quality','Data coverage',None),('methods','Methods and definitions',None)]
         def check(view,title,tab):
-            p.wait_for_function('t=>document.title===t',arg=title+' · Baseline')
+            p.wait_for_function('t=>document.title===t',arg=title+' · Second Break')
             p.wait_for_selector({'nba':'#nbaTable','methods':'#definitions h2'}.get(view,'#lines tbody tr'))
             self.assertEqual(p.url,base+'#view='+view)
             self.assertEqual(p.locator('nav [aria-pressed=true]').all_inner_texts(),[tab] if tab else [])
@@ -530,7 +530,7 @@ class Navigation(DashboardCase):
         p.select_option('#classBand',band)
         shown=p.inner_text('#lines')
         p.locator('#transfers').press('Enter')
-        p.wait_for_function("document.title==='Transfers · Baseline'")
+        p.wait_for_function("document.title==='Transfers · Second Break'")
         self.assertTrue(p.url.endswith('#view=transfers'))
         self.assertEqual(p.evaluate('document.activeElement.id'),'transfers')
         self.assertEqual(p.locator('#pathViews [aria-pressed=true]').all_inner_texts(),['Transfers'])
@@ -538,11 +538,11 @@ class Navigation(DashboardCase):
         self.assertFalse(p.is_visible('#recruits') or p.is_visible('#recruitDetail'))
         for back in (lambda:p.locator('#recruiting').press('Enter'),p.go_back):
             back()
-            p.wait_for_function("document.title==='Recruiting · Baseline'")
+            p.wait_for_function("document.title==='Recruiting · Second Break'")
             self.assertEqual([p.input_value(s) for s in ('#provider','#year','#classBand')],[provider,year,band])
             self.assertEqual(p.inner_text('#lines'),shown)
             p.click('#transfers')
-            p.wait_for_function("document.title==='Transfers · Baseline'")
+            p.wait_for_function("document.title==='Transfers · Second Break'")
         p.click('#paths')
         self.assertEqual(parse_qs(p.url.split('#')[1]),{'view':['recruiting'],'provider':[provider],
                          'year':[year],'open':['1'],'classBand':[band]})
@@ -634,8 +634,8 @@ class Navigation(DashboardCase):
 
     def test_baseline(self):
         p = self.page
-        self.assertIn('Baseline', p.title())
-        self.assertEqual(p.text_content('header .brand'), 'BASELINE')
+        self.assertIn('Second Break', p.title())
+        self.assertEqual(p.text_content('header .brand'), 'SECOND BREAK')
         p.select_option('#homeCollege','150')
         p.wait_for_selector('#collegeLeaders')
         self.assertEqual(p.locator('#form .gameStrip span').count(),len(lab(DUKE)))

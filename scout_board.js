@@ -233,7 +233,7 @@ function createScoutBoard(){
     add(controls,'button','Print / PDF').onclick=()=>window.print();
     const label=add(controls,'label'),include=add(label,'input');
     include.id='includeFilmNote';include.type='checkbox';label.append('Include private player and game notes');
-    add(box,'p',`Baseline · Scouting / ${seasonLabel(r[SC.season])} · built ${release.built.slice(0,10)}`);
+    add(box,'p',`Second Break · Scouting / ${seasonLabel(r[SC.season])} · built ${release.built.slice(0,10)}`);
     const title=add(box,'h2',r[SC.name]+' · ');title.id='briefTitle';evidenceLink(title,r[SC.school],schoolHash(r));
     add(box,'p',`${r[SC.gp]} games · ${fmt(r[SC.mpg])} MPG · ${fmt(r[SC.ppg])} PPG · ${fmt(r[SC.apg])} APG · ${fmt(r[SC.usage_pct])}% usage`);
     add(box,'p',`Scoring: ${fmt(r[SC.last5])} PPG in last ${Math.min(5,r[SC.gp])} games vs ${fmt(r[SC.prior10])} in prior ${Math.max(0,Math.min(10,r[SC.gp]-5))} games. ${r[SC.clean_gp]} score-checked games.`);

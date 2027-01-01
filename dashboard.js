@@ -559,7 +559,7 @@ const heads={compare:['Player','Season','Level','Team','GP','PPG','RPG','APG','e
  recruiting:['Provider','Class','Rank','Recruits','Drafted','NBA','Draft %','NBA %','Seasons','NBA PPG'],
  transfers:['Season','Movers','Matched','Raw Δ','Matched Δ','RPG Δ','APG Δ'],
  quality:['Season','Team games','Player games','Appearances','Team gaps','Player gaps','Score gaps','Change %','Alert']};
-function pageTitle(name){document.title=name+' · Baseline'}
+function pageTitle(name){document.title=name+' · Second Break'}
 function render(){
  if(tab!==-1)pageTitle(tabs[tab].textContent);
  // Methods and Data coverage are links; the rest are buttons.
@@ -811,7 +811,7 @@ $('clearCompare').onclick=()=>{
 $('reset').onclick=()=>{$('columns').value='all';ids=[127998,71877];$('search').value='';$('level').value='';$('metric').value='ppg';$('games').value=0;search();render()};
 $('prev').onclick=()=>{page--;drawTable();if($('prev').disabled)focusInView($('next'))};$('next').onclick=()=>{page++;drawTable();if($('next').disabled)focusInView($('prev'))};
 $('export').onclick=()=>downloadCSV(tabs[tab].textContent,...(tabs[tab].id==='nba'?nbaLab.csv():exportRows()));
-function downloadCSV(name,head,rows){const csv=[head,...rows].map(r=>head.map((_,i)=>{let v=r[i]??'';if(typeof v==='string'&&/^\s*[=+@-]/.test(v))v="'"+v;return '"'+String(v).replaceAll('"','""')+'"'}).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv'}));a.download='Baseline-'+name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+function downloadCSV(name,head,rows){const csv=[head,...rows].map(r=>head.map((_,i)=>{let v=r[i]??'';if(typeof v==='string'&&/^\s*[=+@-]/.test(v))v="'"+v;return '"'+String(v).replaceAll('"','""')+'"'}).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv'}));a.download='SecondBreak-'+name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 function exportRows(){
  if(tab===1)return [[...head,'Position','APG','AST/TO','3PA/G','FTA/G','3PA','FTA','Minutes'],rows.map(r=>[...r.slice(0,head.length),r[SC.position],r[SC.apg],r[SC.ast_to],r[SC.tpa_g],r[SC.fta_g],scoutBoard.attempts(r,'tpa_g'),scoutBoard.attempts(r,'fta_g'),r[SC.minutes]])];
  return [head,rows];
@@ -822,7 +822,7 @@ $('feedback').onpointerenter=$('feedback').onfocus=$('feedback').onclick=e=>{
   const hash=location.hash.replace(/&find=[^&]*/g,'');
   const through=[['College',collegeThrough],['NBA',nbaThrough]].filter(([,day])=>day).map(([name,day])=>`${name} finals through ${day}`);
   const body=['','',`Page: ${location.origin==='https://chris-dunevant.github.io'?location.origin+location.pathname:''}${hash}`,`Data: ${through.join(', ')}`].join('\n');
-  e.currentTarget.href=`https://github.com/Chris-Dunevant/Baseline-public/issues/new?title=${encodeURIComponent('Baseline feedback')}&body=${encodeURIComponent(body)}`;
+  e.currentTarget.href=`https://github.com/Chris-Dunevant/Baseline-public/issues/new?title=${encodeURIComponent('Second Break feedback')}&body=${encodeURIComponent(body)}`;
 };
 window.onresize=()=>{if(tab===-1||!$('loadStatus').hidden)return;if(tabs[tab].id==='nba')nbaLab.resize();else resizeChart?.(true)};
 const savedStorage=[
@@ -839,7 +839,7 @@ $('savedItems').textContent=`${savedLabels.slice(0,-1).join(', ')}, and ${savedL
 const ownsStorageKey=key=>savedStorage.some(([,keys])=>keys.some(k=>k instanceof RegExp?k.test(key):k===key));
 $('clearSaved').onclick=()=>{
   const status=$('clearStatus');
-  if(!confirm('Clear everything Baseline saved in this browser? Private film notes cannot be recovered.')){
+  if(!confirm('Clear everything Second Break saved in this browser? Private film notes cannot be recovered.')){
     status.textContent='Nothing was cleared.';return;
   }
   try{

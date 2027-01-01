@@ -957,7 +957,7 @@ class Links(DashboardCase):
                     p.wait_for_selector('#shotLoad')
                     p.go_back()
                     p.wait_for_selector('#profile[open] a:focus')
-                    self.assertEqual((p.locator('h1').text_content(), p.title()), ('Player comparison', 'Players · Baseline'))
+                    self.assertEqual((p.locator('h1').text_content(), p.title()), ('Player comparison', 'Players · Second Break'))
                     if how == 'Close':
                         p.locator('#profile').get_by_role('button', name='Close').click()
                     else:

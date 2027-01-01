@@ -102,7 +102,7 @@ function teamLayout(root,league){
     if(error){note.textContent='Cannot export. '+error+' Save the layout again.';return}
     const link=document.createElement('a');
     link.href=URL.createObjectURL(new Blob([JSON.stringify(doc)],{type:'application/json'}));
-    link.download=`baseline-${league}-layout.json`;link.click();
+    link.download=`second-break-${league}-layout.json`;link.click();
     setTimeout(()=>URL.revokeObjectURL(link.href),1000);
   };
   const input=$('layoutFile');

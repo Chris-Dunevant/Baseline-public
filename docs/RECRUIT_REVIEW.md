@@ -1,4 +1,4 @@
-# Baseline | Should the scouting board stop at No. 50?
+# Second Break | Should the scouting board stop at No. 50?
 
 Decision memo · 247Sports Composite · recruiting classes 2006–2020
 

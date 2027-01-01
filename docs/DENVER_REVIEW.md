@@ -1,4 +1,4 @@
-# Baseline | Denver film brief
+# Second Break | Denver film brief
 
 **Decision: review free throws before changing three-point coverage.** Denver scored 10.6 more points per game over its latest five, but conceded 10.8 more. Opponents made nearly the same share of their threes in both windows. The larger change came at the line.
 

@@ -6,15 +6,15 @@ class Shell(DashboardCase):
     def test_titles_follow_navigation(self):
         p = self.page
         team = p.locator('h1').inner_text()
-        self.assertEqual(p.title(), team + ' · Baseline')
+        self.assertEqual(p.title(), team + ' · Second Break')
         p.locator('#homeConf a').first.press('Enter')
         p.wait_for_selector('#standings tbody tr')
-        standings = p.locator('h1').inner_text() + ' · Baseline'
+        standings = p.locator('h1').inner_text() + ' · Second Break'
         self.assertEqual(p.title(), standings)
         for button in p.locator('nav button:visible:not(#home)').all():
             button.click()
             view = {'Pathways': 'Recruiting'}.get(button.inner_text(), button.inner_text())
-            self.assertEqual(p.title(), view + ' · Baseline')
+            self.assertEqual(p.title(), view + ' · Second Break')
             p.go_back()
             p.wait_for_selector('#standings tbody tr')
             self.assertEqual(p.title(), standings)
@@ -46,7 +46,7 @@ class Shell(DashboardCase):
         previous = p.url
         link.press('Enter')
         p.wait_for_selector('#definitions')
-        self.assertEqual(p.title(), 'Methods and definitions · Baseline')
+        self.assertEqual(p.title(), 'Methods and definitions · Second Break')
         self.assertTrue(p.locator('h1').evaluate('el => el === document.activeElement'))
         self.assertTrue(p.url.endswith(link.get_attribute('href')))
         p.reload()

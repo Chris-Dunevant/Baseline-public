@@ -893,8 +893,8 @@ def assemble_demo_html(data):
     )
     html = replace_once(
         html,
-        '<title>Baseline • Basketball research</title>',
-        '<title>Baseline • Sample data</title>',
+        '<title>Second Break • Basketball research</title>',
+        '<title>Second Break • Sample data</title>',
     )
     sample_css = (
         '#sampleNotice{background:var(--low);color:var(--text);border:1px solid var(--warn);'

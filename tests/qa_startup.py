@@ -11,7 +11,7 @@ with sync_playwright() as pw:
     page.route('**/program-*.js*', lambda route: held.append(route), times=1)
     page.goto(sys.argv[1], wait_until='domcontentloaded')
     expect(page.locator('#startup')).to_be_visible(timeout=3000)
-    expect(page.locator('#startup')).to_contain_text('BASELINE')
+    expect(page.locator('#startup')).to_contain_text('SECOND BREAK')
     expect(page.locator('main')).to_be_hidden()
     expect(page.locator('nav')).to_be_hidden()
     assert held

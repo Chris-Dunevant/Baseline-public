@@ -1,8 +1,8 @@
-# Baseline
+# Second Break
 
 **Open any team, see what changed, and check the games behind it.**
 
-Baseline is a basketball analytics dashboard covering college and the NBA. It links players across recruiting, college, the draft combine and the pros, and shows the games behind each number. It is a static site: Python and SQL prepare the data, and plain JavaScript draws the pages.
+Second Break is a basketball analytics dashboard covering college and the NBA. It links players across recruiting, college, the draft combine and the pros, and shows the games behind each number. It is a static site: Python and SQL prepare the data, and plain JavaScript draws the pages.
 
 ![Team page with record, ratings and a comparison of the last five games with the previous five](docs/images/team.png)
 
@@ -85,6 +85,6 @@ This repository contains code, not a dataset, so it can build the demo but **not
 
 Data sources are credited in the [SQL guide](docs/NBA_SQL_Guide.md#sources-and-updates). Many of the NBA and college files come from [sportsdataverse](https://github.com/sportsdataverse).
 
-Baseline is an independent project. It is not affiliated with or endorsed by the NBA, the NCAA, or any team, school or data provider. Names and marks belong to their owners.
+Second Break is an independent project. It is not affiliated with or endorsed by the NBA, the NCAA, or any team, school or data provider. Names and marks belong to their owners.
 
 No license has been granted for reuse of this code.
