@@ -822,7 +822,7 @@ $('feedback').onpointerenter=$('feedback').onfocus=$('feedback').onclick=e=>{
   const hash=location.hash.replace(/&find=[^&]*/g,'');
   const through=[['College',collegeThrough],['NBA',nbaThrough]].filter(([,day])=>day).map(([name,day])=>`${name} finals through ${day}`);
   const body=['','',`Page: ${location.origin==='https://chris-dunevant.github.io'?location.origin+location.pathname:''}${hash}`,`Data: ${through.join(', ')}`].join('\n');
-  e.currentTarget.href=`https://github.com/Chris-Dunevant/Baseline-public/issues/new?title=${encodeURIComponent('Second Break feedback')}&body=${encodeURIComponent(body)}`;
+  e.currentTarget.href=`https://github.com/Chris-Dunevant/Second-Break-public/issues/new?title=${encodeURIComponent('Second Break feedback')}&body=${encodeURIComponent(body)}`;
 };
 window.onresize=()=>{if(tab===-1||!$('loadStatus').hidden)return;if(tabs[tab].id==='nba')nbaLab.resize();else resizeChart?.(true)};
 const savedStorage=[

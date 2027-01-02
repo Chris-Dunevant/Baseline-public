@@ -1165,7 +1165,7 @@ class Links(DashboardCase):
             p.evaluate('window.mail=null')
             press()
             link = urlsplit(p.evaluate('window.mail'))
-            self.assertEqual((link.scheme, link.netloc, link.path), ('https', 'github.com', '/Chris-Dunevant/Baseline-public/issues/new'))
+            self.assertEqual((link.scheme, link.netloc, link.path), ('https', 'github.com', '/Chris-Dunevant/Second-Break-public/issues/new'))
             fields = parse_qs(link.query)
             self.assertEqual(set(fields), {'title', 'body'})
             return fields['body'][0].strip().split('\n')

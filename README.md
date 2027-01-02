@@ -12,7 +12,7 @@ Second Break is a basketball analytics dashboard covering college and the NBA. I
 
 [Phone layout](docs/images/mobile.png)
 
-**[Try the live demo](https://chris-dunevant.github.io/Baseline-public/)** with invented teams and players.
+**[Try the live demo](https://chris-dunevant.github.io/Second-Break-public/)** with invented teams and players.
 
 A private beta is running with invited testers. [Contact me on GitHub](https://github.com/Chris-Dunevant) for access.
 
@@ -44,7 +44,7 @@ Choices that shaped it:
 
 ## Try the demo
 
-**[Open the live demo](https://chris-dunevant.github.io/Baseline-public/)**. Every team, player and game in it is invented.
+**[Open the live demo](https://chris-dunevant.github.io/Second-Break-public/)**. Every team, player and game in it is invented.
 
 To build it yourself, no source database or third-party packages are needed (Python 3.11+):
 
