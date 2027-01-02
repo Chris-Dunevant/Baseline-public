@@ -878,6 +878,30 @@ class DemoBuildTests(unittest.TestCase):
                 page.evaluate(settle)
                 self.assertAlmostEqual(page.evaluate('window.scrollY'), 260, delta=5, msg=(name, 'game reload'))
 
+                # Forward to a game when #kicker sits above the viewport on NBA Lab and wraps onto a second line on the game page.
+                game_hash = page.evaluate('location.hash')
+                page.goto(url + '#view=nba')
+                page.wait_for_selector('#nbaTable tbody button')
+                kicker_y = page.evaluate("Math.ceil(document.querySelector('#kicker').getBoundingClientRect().bottom + window.scrollY)")
+                page.evaluate(f'window.scrollTo(0, {kicker_y})')
+                page.wait_for_timeout(220)
+                page.goto(url + game_hash)
+                page.wait_for_selector('#linkedGame table')
+                page.evaluate(settle)
+                page.evaluate(f'window.scrollTo(0, {kicker_y})')
+                page.locator('#homeConf a').click()
+                page.wait_for_selector('#standings tbody tr')
+                page.go_back()
+                page.wait_for_selector('#linkedGame table')
+                page.evaluate(settle)
+                page.go_back()
+                page.wait_for_selector('#nbaTable tbody button')
+                page.evaluate(settle)
+                page.go_forward()
+                page.wait_for_selector('#linkedGame table')
+                page.evaluate(settle)
+                self.assertAlmostEqual(page.evaluate('window.scrollY'), kicker_y, delta=5, msg=(name, 'game forward scroll anchor'))
+
                 # Reload and Back on Players, NBA Lab, NBA team and NBA standings.
                 for h, sel, y in (
                     ('#view=compare', '#lines tbody tr', 280),
